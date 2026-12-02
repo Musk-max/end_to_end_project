@@ -7,6 +7,12 @@ sources:
     '
   database: IPRET
   schema: BRONZE
+  # Fraîcheur : date de dernière modification des tables (métadonnées Snowflake, pas de colonne de chargement).
+  # Bloque le job si le chargement Talend n'a pas eu lieu.
+  config:
+    freshness:
+      warn_after: {count: 26, period: hour}
+      error_after: {count: 50, period: hour}
   tables:
   - name: TB_PRET
     description: Prêts accordés. Contient des doublons exacts.

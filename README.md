@@ -72,8 +72,41 @@ Un build de développement n'écrase donc jamais la production.
 2. **Dépôt** : connecter le dépôt GitHub du projet.
 3. **Environnement de développement** : identifiants personnels, schéma `DBT_<PRENOM>`.
 4. **Environnement de production** (deployment) : **Target name = `prod`** (obligatoire pour écrire dans SILVER / GOLD), schéma par défaut `ANALYTICS`.
-5. **Job de production** : `dbt build` (planifié, ex. chaque nuit) + « Generate docs on run ».
-6. **Job de CI** (optionnel) : déclenché sur les pull requests, `dbt build --select state:modified+`.
+5. **Jobs** : voir « Orchestration » ci-dessous.
+
+## Orchestration des jobs dbt Cloud
+```
+Talend (chargement BRONZE, ~05h45 UTC)
+   └─► build_ipret (prod)   dbt source freshness → dbt build → docs
+            └─► (si échec) notification e-mail
+Pull request GitHub
+   └─► ci_ipret (CI)        dbt build --select state:modified+  (schéma DBT_CLOUD_PR_*)
+```
+
+| Job | Environnement | Déclencheur | Commandes | Options |
+|---|---|---|---|---|
+| `build_ipret` | Production (`prod`) | Planifié `0 6 * * *` (UTC, 7 h Paris l'hiver / 8 h l'été) ou appel API par Talend | `dbt source freshness` puis `dbt build` | Generate docs on run, notification sur échec |
+| `ci_ipret` | CI (deployment, target `ci`) | Run on pull requests | `dbt build --select state:modified+` | Defer to Production |
+| `full_refresh_ipret` (optionnel) | Production | Manuel | `dbt build --full-refresh` | — |
+
+- **Fraîcheur des sources** (`models/bronze/sources.yml`) : alerte si une table Bronze n'a pas été
+  modifiée depuis 26 h, **erreur au-delà de 50 h → le `dbt build` n'est pas lancé**.
+  Basée sur la date de modification Snowflake (pas de colonne de chargement).
+- **Ordre** : dans un job, les commandes s'exécutent dans l'ordre et le job s'arrête à la
+  première en erreur. Un test en `error` arrête aussi les modèles qui en dépendent (`dbt build`).
+- **Notifications** : Account settings → Notifications → e-mail sur « Fails » pour `build_ipret`.
+
+### Déclencher le job depuis Talend (recommandé plutôt qu'un horaire fixe)
+En fin de job Talend (composant `tRESTClient` ou `tSystem`), appeler l'API dbt Cloud avec un
+**service token** (Account settings → Service tokens, permission « Job Runner ») :
+```bash
+curl -X POST "https://<ACCESS_URL>/api/v2/accounts/<ACCOUNT_ID>/jobs/<JOB_ID>/run/" \
+     -H "Authorization: Token <SERVICE_TOKEN>" \
+     -H "Content-Type: application/json" \
+     -d '{"cause": "Chargement Talend terminé"}'
+```
+`ACCOUNT_ID` et `JOB_ID` figurent dans l'URL du job. Le token se stocke dans le contexte Talend,
+jamais dans ce dépôt.
 
 ## Commandes
 ```bash
