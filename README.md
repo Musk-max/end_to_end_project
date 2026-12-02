@@ -61,8 +61,11 @@ modifiable avec `dbt build --vars '{date_arrete: "2026-06-30"}'`.
 ## Environnements (macro `generate_schema_name`)
 | Target dbt | Schémas utilisés | Usage |
 |---|---|---|
-| `prod` | `SILVER`, `GOLD`, `QUALITE` | job de production dbt Cloud |
-| autre (dev, CI) | `<schéma du target>_SILVER`, `_GOLD`, `_QUALITE` | ex. `DBT_HERVE_GOLD`, `DBT_CLOUD_PR_12_GOLD` |
+| `prod`, **ou** environnement dbt Cloud de type *Production* (hors job de CI) | `SILVER`, `GOLD`, `QUALITE` | job de production dbt Cloud |
+| autre (dev, CI) | `<schéma du target>_SILVER`, `_GOLD`, `_QUALITE` | ex. `DBT_MUSKMAX_GOLD`, `DBT_CLOUD_PR_12_GOLD` |
+
+La production est détectée par `target.name == 'prod'` ou par les variables dbt Cloud
+`DBT_CLOUD_ENVIRONMENT_TYPE = prod` et `DBT_CLOUD_INVOCATION_CONTEXT <> ci` (macro `is_production`).
 
 Un build de développement n'écrase donc jamais la production.
 
