@@ -1,0 +1,129 @@
+unit_tests:
+  - name: ut_pret_parsing_des_formats
+    description: >
+      Macros parse_date / parse_number / clean_code : les 5 formats de date, les montants
+      FR/US (espaces, virgule, point, espace final) et les taux avec '%' sont correctement convertis.
+    model: int_pret_controle
+    given:
+      - input: source('bronze', 'TB_PRET')
+        rows:
+          - {ID_PRET: "1", DT_PRET: "15/03/2023", MT_PRET: "17 600,00",    NB_DUREE_REMBOURSEMENT: "60",  TX_INTERET_PRET: "6,71 %", CD_TYPE_PRET: "TP001",   ID_EMPRUNTEUR: "100", CD_STATUT_PRET: "SP001", CD_PERIODICITE_REMBOURSEMENT: "PR001"}
+          - {ID_PRET: "2", DT_PRET: "2023-03-15", MT_PRET: "17600.00",     NB_DUREE_REMBOURSEMENT: "60",  TX_INTERET_PRET: "3.5",    CD_TYPE_PRET: "TP001",   ID_EMPRUNTEUR: "100", CD_STATUT_PRET: "SP001", CD_PERIODICITE_REMBOURSEMENT: "PR001"}
+          - {ID_PRET: "3", DT_PRET: "15-03-2023", MT_PRET: "6 500,50 ",    NB_DUREE_REMBOURSEMENT: "60",  TX_INTERET_PRET: "3,50",   CD_TYPE_PRET: "TP001",   ID_EMPRUNTEUR: "100", CD_STATUT_PRET: "SP001", CD_PERIODICITE_REMBOURSEMENT: "PR001"}
+          - {ID_PRET: "4", DT_PRET: "15.03.2023", MT_PRET: "250000",       NB_DUREE_REMBOURSEMENT: "300", TX_INTERET_PRET: "0,5",    CD_TYPE_PRET: "TP001",   ID_EMPRUNTEUR: "100", CD_STATUT_PRET: "SP001", CD_PERIODICITE_REMBOURSEMENT: "PR001"}
+          - {ID_PRET: "5", DT_PRET: "15/03/23",   MT_PRET: "1 234 567,89", NB_DUREE_REMBOURSEMENT: "24",  TX_INTERET_PRET: "7",      CD_TYPE_PRET: " tp001 ", ID_EMPRUNTEUR: "100", CD_STATUT_PRET: "sp001", CD_PERIODICITE_REMBOURSEMENT: " pr001"}
+      - input: ref('stg_type_pret')
+        rows: [{CD_TYPE_PRET: "TP001"}]
+      - input: ref('stg_statut_pret')
+        rows: [{CD_STATUT_PRET: "SP001"}]
+      - input: ref('stg_periodicite_remboursement')
+        rows: [{CD_PERIODICITE_REMBOURSEMENT: "PR001"}]
+      - input: ref('stg_emprunteur')
+        rows: [{ID_EMPRUNTEUR: 100}]
+    expect:
+      rows:
+        - {ID_PRET: 1, DT_PRET: "2023-03-15", MT_PRET: 17600.00,   TX_INTERET_PRET: 6.71, NB_DUREE_REMBOURSEMENT_MOIS: 60,  CD_TYPE_PRET: "TP001", CD_STATUT_PRET: "SP001", CD_PERIODICITE_REMBOURSEMENT: "PR001", LB_MOTIFS_REJET: null}
+        - {ID_PRET: 2, DT_PRET: "2023-03-15", MT_PRET: 17600.00,   TX_INTERET_PRET: 3.5,  NB_DUREE_REMBOURSEMENT_MOIS: 60,  CD_TYPE_PRET: "TP001", CD_STATUT_PRET: "SP001", CD_PERIODICITE_REMBOURSEMENT: "PR001", LB_MOTIFS_REJET: null}
+        - {ID_PRET: 3, DT_PRET: "2023-03-15", MT_PRET: 6500.50,    TX_INTERET_PRET: 3.5,  NB_DUREE_REMBOURSEMENT_MOIS: 60,  CD_TYPE_PRET: "TP001", CD_STATUT_PRET: "SP001", CD_PERIODICITE_REMBOURSEMENT: "PR001", LB_MOTIFS_REJET: null}
+        - {ID_PRET: 4, DT_PRET: "2023-03-15", MT_PRET: 250000.00,  TX_INTERET_PRET: 0.5,  NB_DUREE_REMBOURSEMENT_MOIS: 300, CD_TYPE_PRET: "TP001", CD_STATUT_PRET: "SP001", CD_PERIODICITE_REMBOURSEMENT: "PR001", LB_MOTIFS_REJET: null}
+        - {ID_PRET: 5, DT_PRET: "2023-03-15", MT_PRET: 1234567.89, TX_INTERET_PRET: 7,    NB_DUREE_REMBOURSEMENT_MOIS: 24,  CD_TYPE_PRET: "TP001", CD_STATUT_PRET: "SP001", CD_PERIODICITE_REMBOURSEMENT: "PR001", LB_MOTIFS_REJET: null}
+
+  - name: ut_emprunteur_anomalies_et_rejets
+    description: >
+      Emprunteurs : normalisation (civilité, casse, email), département Corse / DROM,
+      anomalies non bloquantes vs rejets bloquants, et choix de l'occurrence la plus complète en cas de doublon.
+    model: int_emprunteur_controle
+    given:
+      - input: source('bronze', 'TB_EMPRUNTEUR')
+        rows:
+          - {ID_EMPRUNTEUR: "1",  LB_CIVILITE_EMPRUNTEUR: "Mme", LB_NOM_EMPRUNTEUR: "dupont", LB_PRENOM_EMPRUNTEUR: "marie", DT_NAISSANCE_EMPRUNTEUR: "08/03/1974", LB_EMAIL_EMPRUNTEUR: "Marie.Dupont@Gmail.com", CD_POSTAL_EMPRUNTEUR: "75011", CD_TYPE_EMPRUNTEUR: "TE002", CD_STATUT_EMPRUNTEUR: "SE001"}
+          - {ID_EMPRUNTEUR: "2",  LB_CIVILITE_EMPRUNTEUR: "M",   LB_NOM_EMPRUNTEUR: "martin", LB_PRENOM_EMPRUNTEUR: "paul",  DT_NAISSANCE_EMPRUNTEUR: "01/01/1980", LB_EMAIL_EMPRUNTEUR: "N/A",                    CD_POSTAL_EMPRUNTEUR: "",      CD_TYPE_EMPRUNTEUR: "TE002", CD_STATUT_EMPRUNTEUR: "SE001"}
+          - {ID_EMPRUNTEUR: "3",  LB_CIVILITE_EMPRUNTEUR: "Dr",  LB_NOM_EMPRUNTEUR: "petit",  LB_PRENOM_EMPRUNTEUR: "luc",   DT_NAISSANCE_EMPRUNTEUR: "01/01/1980", LB_EMAIL_EMPRUNTEUR: "pas-un-email",           CD_POSTAL_EMPRUNTEUR: "7501",  CD_TYPE_EMPRUNTEUR: "TE002", CD_STATUT_EMPRUNTEUR: "SE001"}
+          - {ID_EMPRUNTEUR: "4",  LB_CIVILITE_EMPRUNTEUR: "M.",  LB_NOM_EMPRUNTEUR: "leroy",  LB_PRENOM_EMPRUNTEUR: "jean",  DT_NAISSANCE_EMPRUNTEUR: "01/01/1980", LB_EMAIL_EMPRUNTEUR: "jean@free.fr",           CD_POSTAL_EMPRUNTEUR: "20000", CD_TYPE_EMPRUNTEUR: "TE002", CD_STATUT_EMPRUNTEUR: "SE001"}
+          - {ID_EMPRUNTEUR: "5",  LB_CIVILITE_EMPRUNTEUR: "M.",  LB_NOM_EMPRUNTEUR: "simon",  LB_PRENOM_EMPRUNTEUR: "jean",  DT_NAISSANCE_EMPRUNTEUR: "01/01/1980", LB_EMAIL_EMPRUNTEUR: "jean@free.fr",           CD_POSTAL_EMPRUNTEUR: "20200", CD_TYPE_EMPRUNTEUR: "TE002", CD_STATUT_EMPRUNTEUR: "SE001"}
+          - {ID_EMPRUNTEUR: "6",  LB_CIVILITE_EMPRUNTEUR: "M.",  LB_NOM_EMPRUNTEUR: "michel", LB_PRENOM_EMPRUNTEUR: "jean",  DT_NAISSANCE_EMPRUNTEUR: "01/01/1980", LB_EMAIL_EMPRUNTEUR: "jean@free.fr",           CD_POSTAL_EMPRUNTEUR: "97100", CD_TYPE_EMPRUNTEUR: "TE002", CD_STATUT_EMPRUNTEUR: "SE001"}
+          - {ID_EMPRUNTEUR: "7",  LB_CIVILITE_EMPRUNTEUR: "M.",  LB_NOM_EMPRUNTEUR: "roux",   LB_PRENOM_EMPRUNTEUR: "jean",  DT_NAISSANCE_EMPRUNTEUR: "31/02/1980", LB_EMAIL_EMPRUNTEUR: "jean@free.fr",           CD_POSTAL_EMPRUNTEUR: "75011", CD_TYPE_EMPRUNTEUR: "TE002", CD_STATUT_EMPRUNTEUR: "SE001"}
+          - {ID_EMPRUNTEUR: "8",  LB_CIVILITE_EMPRUNTEUR: "M.",  LB_NOM_EMPRUNTEUR: "blanc",  LB_PRENOM_EMPRUNTEUR: "jean",  DT_NAISSANCE_EMPRUNTEUR: "01/01/1980", LB_EMAIL_EMPRUNTEUR: "jean@free.fr",           CD_POSTAL_EMPRUNTEUR: "75011", CD_TYPE_EMPRUNTEUR: "TE999", CD_STATUT_EMPRUNTEUR: ""}
+          - {ID_EMPRUNTEUR: "9",  LB_CIVILITE_EMPRUNTEUR: "M.",  LB_NOM_EMPRUNTEUR: "durand", LB_PRENOM_EMPRUNTEUR: "jean",  DT_NAISSANCE_EMPRUNTEUR: "01/01/1980", LB_EMAIL_EMPRUNTEUR: "mauvais",                CD_POSTAL_EMPRUNTEUR: "75011", CD_TYPE_EMPRUNTEUR: "TE002", CD_STATUT_EMPRUNTEUR: "SE001"}
+          - {ID_EMPRUNTEUR: "9",  LB_CIVILITE_EMPRUNTEUR: "M.",  LB_NOM_EMPRUNTEUR: "durand", LB_PRENOM_EMPRUNTEUR: "jean",  DT_NAISSANCE_EMPRUNTEUR: "01/01/1980", LB_EMAIL_EMPRUNTEUR: "jean.durand@free.fr",    CD_POSTAL_EMPRUNTEUR: "75011", CD_TYPE_EMPRUNTEUR: "TE002", CD_STATUT_EMPRUNTEUR: "SE001"}
+          - {ID_EMPRUNTEUR: "10", LB_CIVILITE_EMPRUNTEUR: "M.",  LB_NOM_EMPRUNTEUR: "faure",  LB_PRENOM_EMPRUNTEUR: "jean",  DT_NAISSANCE_EMPRUNTEUR: "01/01/2090", LB_EMAIL_EMPRUNTEUR: "jean@free.fr",           CD_POSTAL_EMPRUNTEUR: "75011", CD_TYPE_EMPRUNTEUR: "TE002", CD_STATUT_EMPRUNTEUR: "SE001"}
+      - input: ref('stg_type_emprunteur')
+        rows: [{CD_TYPE_EMPRUNTEUR: "TE002"}]
+      - input: ref('stg_statut_emprunteur')
+        rows: [{CD_STATUT_EMPRUNTEUR: "SE001"}]
+    expect:
+      rows:
+        - {SRC_ID_EMPRUNTEUR: "1",  SRC_LB_EMAIL_EMPRUNTEUR: "Marie.Dupont@Gmail.com", LB_CIVILITE_EMPRUNTEUR: "Mme", LB_NOM_EMPRUNTEUR: "Dupont", LB_EMAIL_EMPRUNTEUR: "marie.dupont@gmail.com", CD_DEPARTEMENT: "75",  LB_ANOMALIES: null,                                                LB_MOTIFS_REJET: null}
+        - {SRC_ID_EMPRUNTEUR: "2",  SRC_LB_EMAIL_EMPRUNTEUR: "N/A",                    LB_CIVILITE_EMPRUNTEUR: "M.",  LB_NOM_EMPRUNTEUR: "Martin", LB_EMAIL_EMPRUNTEUR: null,                     CD_DEPARTEMENT: null,  LB_ANOMALIES: "EMAIL_MANQUANT, CODE_POSTAL_MANQUANT",              LB_MOTIFS_REJET: null}
+        - {SRC_ID_EMPRUNTEUR: "3",  SRC_LB_EMAIL_EMPRUNTEUR: "pas-un-email",           LB_CIVILITE_EMPRUNTEUR: null,  LB_NOM_EMPRUNTEUR: "Petit",  LB_EMAIL_EMPRUNTEUR: null,                     CD_DEPARTEMENT: null,  LB_ANOMALIES: "CIVILITE_INVALIDE, EMAIL_INVALIDE, CODE_POSTAL_INVALIDE", LB_MOTIFS_REJET: null}
+        - {SRC_ID_EMPRUNTEUR: "4",  SRC_LB_EMAIL_EMPRUNTEUR: "jean@free.fr",           LB_CIVILITE_EMPRUNTEUR: "M.",  LB_NOM_EMPRUNTEUR: "Leroy",  LB_EMAIL_EMPRUNTEUR: "jean@free.fr",           CD_DEPARTEMENT: "2A",  LB_ANOMALIES: null,                                                LB_MOTIFS_REJET: null}
+        - {SRC_ID_EMPRUNTEUR: "5",  SRC_LB_EMAIL_EMPRUNTEUR: "jean@free.fr",           LB_CIVILITE_EMPRUNTEUR: "M.",  LB_NOM_EMPRUNTEUR: "Simon",  LB_EMAIL_EMPRUNTEUR: "jean@free.fr",           CD_DEPARTEMENT: "2B",  LB_ANOMALIES: null,                                                LB_MOTIFS_REJET: null}
+        - {SRC_ID_EMPRUNTEUR: "6",  SRC_LB_EMAIL_EMPRUNTEUR: "jean@free.fr",           LB_CIVILITE_EMPRUNTEUR: "M.",  LB_NOM_EMPRUNTEUR: "Michel", LB_EMAIL_EMPRUNTEUR: "jean@free.fr",           CD_DEPARTEMENT: "971", LB_ANOMALIES: null,                                                LB_MOTIFS_REJET: null}
+        - {SRC_ID_EMPRUNTEUR: "7",  SRC_LB_EMAIL_EMPRUNTEUR: "jean@free.fr",           LB_CIVILITE_EMPRUNTEUR: "M.",  LB_NOM_EMPRUNTEUR: "Roux",   LB_EMAIL_EMPRUNTEUR: "jean@free.fr",           CD_DEPARTEMENT: "75",  LB_ANOMALIES: null,                                                LB_MOTIFS_REJET: "DT_NAISSANCE_INVALIDE"}
+        - {SRC_ID_EMPRUNTEUR: "8",  SRC_LB_EMAIL_EMPRUNTEUR: "jean@free.fr",           LB_CIVILITE_EMPRUNTEUR: "M.",  LB_NOM_EMPRUNTEUR: "Blanc",  LB_EMAIL_EMPRUNTEUR: "jean@free.fr",           CD_DEPARTEMENT: "75",  LB_ANOMALIES: null,                                                LB_MOTIFS_REJET: "TYPE_EMPRUNTEUR_INCONNU, STATUT_EMPRUNTEUR_MANQUANT"}
+        - {SRC_ID_EMPRUNTEUR: "9",  SRC_LB_EMAIL_EMPRUNTEUR: "mauvais",                LB_CIVILITE_EMPRUNTEUR: "M.",  LB_NOM_EMPRUNTEUR: "Durand", LB_EMAIL_EMPRUNTEUR: null,                     CD_DEPARTEMENT: "75",  LB_ANOMALIES: "EMAIL_INVALIDE",                                    LB_MOTIFS_REJET: "DOUBLON"}
+        - {SRC_ID_EMPRUNTEUR: "9",  SRC_LB_EMAIL_EMPRUNTEUR: "jean.durand@free.fr",    LB_CIVILITE_EMPRUNTEUR: "M.",  LB_NOM_EMPRUNTEUR: "Durand", LB_EMAIL_EMPRUNTEUR: "jean.durand@free.fr",    CD_DEPARTEMENT: "75",  LB_ANOMALIES: null,                                                LB_MOTIFS_REJET: null}
+        - {SRC_ID_EMPRUNTEUR: "10", SRC_LB_EMAIL_EMPRUNTEUR: "jean@free.fr",           LB_CIVILITE_EMPRUNTEUR: "M.",  LB_NOM_EMPRUNTEUR: "Faure",  LB_EMAIL_EMPRUNTEUR: "jean@free.fr",           CD_DEPARTEMENT: "75",  LB_ANOMALIES: null,                                                LB_MOTIFS_REJET: "DT_NAISSANCE_HORS_BORNES"}
+
+  - name: ut_pret_regles_de_rejet
+    description: Chaque règle de rejet des prêts se déclenche, et une ligne valide passe.
+    model: int_pret_controle
+    given:
+      - input: source('bronze', 'TB_PRET')
+        rows:
+          # ID, date, montant, durée, taux, type, emprunteur, statut, périodicité
+          - {ID_PRET: "1",   DT_PRET: "15/03/2023", MT_PRET: "10 000,00", NB_DUREE_REMBOURSEMENT: "60", TX_INTERET_PRET: "3,50",   CD_TYPE_PRET: "TP001", ID_EMPRUNTEUR: "100", CD_STATUT_PRET: "SP001", CD_PERIODICITE_REMBOURSEMENT: "PR001"}
+          - {ID_PRET: "1",   DT_PRET: "15/03/2023", MT_PRET: "10 000,00", NB_DUREE_REMBOURSEMENT: "60", TX_INTERET_PRET: "3,50",   CD_TYPE_PRET: "TP001", ID_EMPRUNTEUR: "100", CD_STATUT_PRET: "SP001", CD_PERIODICITE_REMBOURSEMENT: "PR001"}
+          - {ID_PRET: "2",   DT_PRET: "31/02/2023", MT_PRET: "10 000,00", NB_DUREE_REMBOURSEMENT: "60", TX_INTERET_PRET: "3,50",   CD_TYPE_PRET: "TP001", ID_EMPRUNTEUR: "100", CD_STATUT_PRET: "SP001", CD_PERIODICITE_REMBOURSEMENT: "PR001"}
+          - {ID_PRET: "3",   DT_PRET: "15/03/2023", MT_PRET: "-500,00",   NB_DUREE_REMBOURSEMENT: "60", TX_INTERET_PRET: "3,50",   CD_TYPE_PRET: "TP001", ID_EMPRUNTEUR: "100", CD_STATUT_PRET: "SP001", CD_PERIODICITE_REMBOURSEMENT: "PR001"}
+          - {ID_PRET: "4",   DT_PRET: "15/03/2023", MT_PRET: "N/A",       NB_DUREE_REMBOURSEMENT: "60", TX_INTERET_PRET: "3,50",   CD_TYPE_PRET: "TP001", ID_EMPRUNTEUR: "100", CD_STATUT_PRET: "SP001", CD_PERIODICITE_REMBOURSEMENT: "PR001"}
+          - {ID_PRET: "5",   DT_PRET: "15/03/2023", MT_PRET: "10 000,00", NB_DUREE_REMBOURSEMENT: "60", TX_INTERET_PRET: "3,50",   CD_TYPE_PRET: "TP999", ID_EMPRUNTEUR: "100", CD_STATUT_PRET: "SP001", CD_PERIODICITE_REMBOURSEMENT: "PR001"}
+          - {ID_PRET: "6",   DT_PRET: "15/03/2023", MT_PRET: "10 000,00", NB_DUREE_REMBOURSEMENT: "60", TX_INTERET_PRET: "3,50",   CD_TYPE_PRET: "TP001", ID_EMPRUNTEUR: "999", CD_STATUT_PRET: "SP001", CD_PERIODICITE_REMBOURSEMENT: "PR001"}
+          - {ID_PRET: "7",   DT_PRET: "15/03/2023", MT_PRET: "10 000,00", NB_DUREE_REMBOURSEMENT: "60", TX_INTERET_PRET: "45,00 %", CD_TYPE_PRET: "TP001", ID_EMPRUNTEUR: "100", CD_STATUT_PRET: "SP001", CD_PERIODICITE_REMBOURSEMENT: "PR001"}
+          - {ID_PRET: "abc", DT_PRET: "15/03/2023", MT_PRET: "10 000,00", NB_DUREE_REMBOURSEMENT: "60", TX_INTERET_PRET: "3,50",   CD_TYPE_PRET: "TP001", ID_EMPRUNTEUR: "100", CD_STATUT_PRET: "SP001", CD_PERIODICITE_REMBOURSEMENT: "PR001"}
+          # date au format court : doit être lue en 2016, pas en l'an 0016
+          - {ID_PRET: "8",   DT_PRET: "02/04/16",   MT_PRET: "8000.00",   NB_DUREE_REMBOURSEMENT: "60", TX_INTERET_PRET: "3.5",    CD_TYPE_PRET: " tp001 ", ID_EMPRUNTEUR: "100", CD_STATUT_PRET: "SP001", CD_PERIODICITE_REMBOURSEMENT: "PR001"}
+      - input: ref('stg_type_pret')
+        rows: [{CD_TYPE_PRET: "TP001"}]
+      - input: ref('stg_statut_pret')
+        rows: [{CD_STATUT_PRET: "SP001"}]
+      - input: ref('stg_periodicite_remboursement')
+        rows: [{CD_PERIODICITE_REMBOURSEMENT: "PR001"}]
+      - input: ref('stg_emprunteur')
+        rows: [{ID_EMPRUNTEUR: 100}]
+    expect:
+      rows:
+        - {SRC_ID_PRET: "1",   NUM_OCCURRENCE: 1, LB_MOTIFS_REJET: null}
+        - {SRC_ID_PRET: "1",   NUM_OCCURRENCE: 2, LB_MOTIFS_REJET: "DOUBLON"}
+        - {SRC_ID_PRET: "2",   NUM_OCCURRENCE: 1, LB_MOTIFS_REJET: "DT_PRET_INVALIDE"}
+        - {SRC_ID_PRET: "3",   NUM_OCCURRENCE: 1, LB_MOTIFS_REJET: "MT_PRET_NEGATIF_OU_NUL"}
+        - {SRC_ID_PRET: "4",   NUM_OCCURRENCE: 1, LB_MOTIFS_REJET: "MT_PRET_MANQUANT"}
+        - {SRC_ID_PRET: "5",   NUM_OCCURRENCE: 1, LB_MOTIFS_REJET: "TYPE_PRET_INCONNU"}
+        - {SRC_ID_PRET: "6",   NUM_OCCURRENCE: 1, LB_MOTIFS_REJET: "EMPRUNTEUR_INCONNU_OU_REJETE"}
+        - {SRC_ID_PRET: "7",   NUM_OCCURRENCE: 1, LB_MOTIFS_REJET: "TX_INTERET_HORS_BORNES"}
+        - {SRC_ID_PRET: "abc", NUM_OCCURRENCE: 1, LB_MOTIFS_REJET: "ID_PRET_INVALIDE"}
+        - {SRC_ID_PRET: "8",   NUM_OCCURRENCE: 1, LB_MOTIFS_REJET: null}
+
+  - name: ut_remboursement_regles_de_rejet
+    description: Incohérence capital + intérêts, rejet en cascade et date antérieure au prêt.
+    model: int_remboursement_controle
+    given:
+      - input: source('bronze', 'TB_REMBOURSEMENT')
+        rows:
+          - {ID_REMBOURSEMENT: "10", DT_REMBOURSEMENT: "2024-05-01", MT_REMBOURSE: "1 000,00", MT_CAPITAL_PAYE: "900,00", MT_INTERET_PAYE: "100,00 ", CD_MODE_REMBOURSEMENT: "MR001", ID_PRET: "1"}
+          - {ID_REMBOURSEMENT: "11", DT_REMBOURSEMENT: "2024-05-01", MT_REMBOURSE: "1 000,00", MT_CAPITAL_PAYE: "900,00", MT_INTERET_PAYE: "50,00",   CD_MODE_REMBOURSEMENT: "MR001", ID_PRET: "1"}
+          - {ID_REMBOURSEMENT: "12", DT_REMBOURSEMENT: "2024-05-01", MT_REMBOURSE: "1 000,00", MT_CAPITAL_PAYE: "900,00", MT_INTERET_PAYE: "100,00",  CD_MODE_REMBOURSEMENT: "MR001", ID_PRET: "2"}
+          - {ID_REMBOURSEMENT: "13", DT_REMBOURSEMENT: "01.01.2020", MT_REMBOURSE: "1 000,00", MT_CAPITAL_PAYE: "900,00", MT_INTERET_PAYE: "100,00",  CD_MODE_REMBOURSEMENT: "MR001", ID_PRET: "1"}
+          - {ID_REMBOURSEMENT: "14", DT_REMBOURSEMENT: "2024-05-01", MT_REMBOURSE: "1 000,00", MT_CAPITAL_PAYE: "900,00", MT_INTERET_PAYE: "100,00",  CD_MODE_REMBOURSEMENT: "",      ID_PRET: "1"}
+      - input: ref('stg_mode_remboursement')
+        rows: [{CD_MODE_REMBOURSEMENT: "MR001"}]
+      - input: ref('stg_pret')
+        # le prêt 2 n'est pas dans le Silver (rejeté) : ses remboursements doivent partir en rejet
+        rows: [{ID_PRET: 1, DT_PRET: "2023-03-15"}]
+    expect:
+      rows:
+        - {SRC_ID_REMBOURSEMENT: "10", LB_MOTIFS_REJET: null}
+        - {SRC_ID_REMBOURSEMENT: "11", LB_MOTIFS_REJET: "MONTANTS_INCOHERENTS"}
+        - {SRC_ID_REMBOURSEMENT: "12", LB_MOTIFS_REJET: "PRET_INCONNU_OU_REJETE"}
+        - {SRC_ID_REMBOURSEMENT: "13", LB_MOTIFS_REJET: "DT_REMBOURSEMENT_ANTERIEURE_AU_PRET"}
+        - {SRC_ID_REMBOURSEMENT: "14", LB_MOTIFS_REJET: "MODE_REMBOURSEMENT_MANQUANT"}

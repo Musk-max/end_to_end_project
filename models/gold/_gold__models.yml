@@ -1,0 +1,335 @@
+version: 2
+models:
+- name: dim_date
+  description: Dimension calendrier (jour) couvrant toutes les dates de prêts et de remboursements.
+  columns:
+  - name: DT_JOUR
+    description: '{{ doc(''DT_JOUR'') }}'
+    data_tests:
+    - unique
+    - not_null
+  - name: ID_DATE
+    description: Clé AAAAMMJJ.
+    data_tests:
+    - unique
+    - not_null
+  - name: NB_ANNEE
+    description: '{{ doc(''NB_ANNEE'') }}'
+  - name: NB_TRIMESTRE
+    description: '{{ doc(''NB_TRIMESTRE'') }}'
+  - name: NB_MOIS
+    description: '{{ doc(''NB_MOIS'') }}'
+  - name: LB_ANNEE_MOIS
+    description: '{{ doc(''LB_ANNEE_MOIS'') }}'
+  - name: LB_MOIS
+    description: '{{ doc(''LB_MOIS'') }}'
+  - name: NB_JOUR_SEMAINE
+    description: '{{ doc(''NB_JOUR_SEMAINE'') }}'
+  - name: LB_JOUR_SEMAINE
+    description: '{{ doc(''LB_JOUR_SEMAINE'') }}'
+  - name: FL_WEEK_END
+    description: '{{ doc(''FL_WEEK_END'') }}'
+- name: dim_emprunteur
+  description: Dimension emprunteur, enrichie des libellés de type / statut et de l'âge actuel.
+  columns:
+  - name: ID_EMPRUNTEUR
+    description: '{{ doc(''ID_EMPRUNTEUR'') }}'
+    data_tests:
+    - unique
+    - not_null
+  - name: LB_CIVILITE_EMPRUNTEUR
+    description: M., Mme ou « Non renseigné ».
+    data_tests:
+    - not_null
+  - name: LB_NOM_EMPRUNTEUR
+    description: '{{ doc(''LB_NOM_EMPRUNTEUR'') }}'
+  - name: LB_PRENOM_EMPRUNTEUR
+    description: '{{ doc(''LB_PRENOM_EMPRUNTEUR'') }}'
+  - name: DT_NAISSANCE_EMPRUNTEUR
+    description: '{{ doc(''DT_NAISSANCE_EMPRUNTEUR'') }}'
+  - name: NB_AGE
+    description: Âge révolu à la date du jour.
+  - name: CD_TRANCHE_AGE
+    description: Tranche d'âge (seed ref_tranche_age).
+    data_tests:
+    - not_null
+  - name: LB_TRANCHE_AGE
+    description: '{{ doc(''LB_TRANCHE_AGE'') }}'
+  - name: LB_EMAIL_EMPRUNTEUR
+    description: '{{ doc(''LB_EMAIL_EMPRUNTEUR'') }}'
+  - name: FL_EMAIL_RENSEIGNE
+    description: '{{ doc(''FL_EMAIL_RENSEIGNE'') }}'
+  - name: CD_POSTAL_EMPRUNTEUR
+    description: '{{ doc(''CD_POSTAL_EMPRUNTEUR'') }}'
+  - name: CD_DEPARTEMENT
+    description: '{{ doc(''CD_DEPARTEMENT'') }}'
+  - name: LB_DEPARTEMENT
+    description: '{{ doc(''LB_DEPARTEMENT'') }}'
+  - name: LB_REGION
+    description: Région (seed ref_departement), « Non renseigné » si code postal manquant/invalide.
+    data_tests:
+    - not_null
+  - name: CD_TYPE_EMPRUNTEUR
+    description: '{{ doc(''CD_TYPE_EMPRUNTEUR'') }}'
+  - name: LB_TYPE_EMPRUNTEUR
+    description: '{{ doc(''LB_TYPE_EMPRUNTEUR'') }}'
+    data_tests:
+    - not_null
+  - name: CD_STATUT_EMPRUNTEUR
+    description: '{{ doc(''CD_STATUT_EMPRUNTEUR'') }}'
+  - name: LB_STATUT_EMPRUNTEUR
+    description: '{{ doc(''LB_STATUT_EMPRUNTEUR'') }}'
+    data_tests:
+    - not_null
+  - name: FL_FICHE_COMPLETE
+    description: Vrai si aucune anomalie (civilité, nom, prénom, email, code postal).
+- name: dim_mode_remboursement
+  description: Dimension mode de remboursement.
+  columns:
+  - name: CD_MODE_REMBOURSEMENT
+    description: '{{ doc(''CD_MODE_REMBOURSEMENT'') }}'
+    data_tests:
+    - unique
+    - not_null
+  - name: LB_MODE_REMBOURSEMENT
+    description: '{{ doc(''LB_MODE_REMBOURSEMENT'') }}'
+- name: fct_pret
+  description: 'Fait prêt (1 ligne par prêt) : caractéristiques, échéance théorique (annuité constante), coût total
+    du crédit et agrégats des remboursements observés. Attention : les remboursements présents ne couvrent qu''une
+    fenêtre récente ; MT_CAPITAL_REMBOURSE n''est donc PAS le capital amorti depuis l''origine.
+
+    '
+  columns:
+  - name: ID_PRET
+    description: '{{ doc(''ID_PRET'') }}'
+    data_tests:
+    - unique
+    - not_null
+  - name: ID_EMPRUNTEUR
+    description: '{{ doc(''ID_EMPRUNTEUR'') }}'
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_emprunteur')
+          field: ID_EMPRUNTEUR
+  - name: DT_PRET
+    description: '{{ doc(''DT_PRET'') }}'
+  - name: ID_DATE_PRET
+    description: '{{ doc(''ID_DATE_PRET'') }}'
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_date')
+          field: ID_DATE
+  - name: DT_FIN_PREVUE
+    description: '{{ doc(''DT_FIN_PREVUE'') }}'
+  - name: CD_TYPE_PRET
+    description: '{{ doc(''CD_TYPE_PRET'') }}'
+  - name: LB_TYPE_PRET
+    description: '{{ doc(''LB_TYPE_PRET'') }}'
+    data_tests:
+    - not_null
+  - name: CD_STATUT_PRET
+    description: '{{ doc(''CD_STATUT_PRET'') }}'
+  - name: LB_STATUT_PRET
+    description: '{{ doc(''LB_STATUT_PRET'') }}'
+    data_tests:
+    - not_null
+  - name: FL_IMPAYE
+    description: Vrai si le statut du prêt est « Impayé » (SP003).
+  - name: CD_PERIODICITE_REMBOURSEMENT
+    description: '{{ doc(''CD_PERIODICITE_REMBOURSEMENT'') }}'
+  - name: LB_PERIODICITE_REMBOURSEMENT
+    description: '{{ doc(''LB_PERIODICITE_REMBOURSEMENT'') }}'
+    data_tests:
+    - not_null
+  - name: MT_PRET
+    description: '{{ doc(''MT_PRET'') }}'
+  - name: TX_INTERET_PRET
+    description: '{{ doc(''TX_INTERET_PRET'') }}'
+  - name: NB_DUREE_REMBOURSEMENT_MOIS
+    description: '{{ doc(''NB_DUREE_REMBOURSEMENT_MOIS'') }}'
+  - name: NB_ECHEANCES_PAR_AN
+    description: '{{ doc(''NB_ECHEANCES_PAR_AN'') }}'
+  - name: NB_ECHEANCES_TOTAL
+    description: Nombre total d'échéances = durée (mois) x échéances/an / 12.
+  - name: MT_ECHEANCE_THEORIQUE
+    description: Échéance constante M x r / (1 - (1 + r)^-n), r = taux annuel / échéances par an.
+    data_tests:
+    - not_null
+  - name: MT_TOTAL_DU_THEORIQUE
+    description: '{{ doc(''MT_TOTAL_DU_THEORIQUE'') }}'
+  - name: MT_COUT_TOTAL_CREDIT
+    description: Total des intérêts sur la durée du prêt (échéance x n - capital).
+  - name: DT_ARRETE
+    description: 'Date de calcul de l''encours. Variable dbt `date_arrete`, par défaut la dernière date de remboursement
+      connue.
+
+      '
+    data_tests:
+    - not_null
+  - name: NB_ECHEANCES_ECHUES
+    description: Échéances arrivées à terme à la date d'arrêté (bornée à [0, NB_ECHEANCES_TOTAL]).
+  - name: NB_ECHEANCES_RESTANTES
+    description: '{{ doc(''NB_ECHEANCES_RESTANTES'') }}'
+  - name: FL_ACTIF
+    description: Prêt non soldé dont toutes les échéances ne sont pas encore échues.
+  - name: MT_CAPITAL_RESTANT_DU
+    description: 'Capital restant dû THÉORIQUE à la date d''arrêté, calculé par le tableau d''amortissement M x
+      ((1+r)^n - (1+r)^j) / ((1+r)^n - 1). Formule validée sur 99,9 % des intérêts réellement payés. 0 si le prêt
+      est soldé.
+
+      '
+    data_tests:
+    - not_null
+  - name: NB_AGE_EMPRUNTEUR_SOUSCRIPTION
+    description: '{{ doc(''NB_AGE_EMPRUNTEUR_SOUSCRIPTION'') }}'
+  - name: NB_REMBOURSEMENTS
+    description: '{{ doc(''NB_REMBOURSEMENTS'') }}'
+  - name: MT_TOTAL_REMBOURSE
+    description: '{{ doc(''MT_TOTAL_REMBOURSE'') }}'
+  - name: MT_CAPITAL_REMBOURSE
+    description: '{{ doc(''MT_CAPITAL_REMBOURSE'') }}'
+  - name: MT_INTERETS_PAYES
+    description: '{{ doc(''MT_INTERETS_PAYES'') }}'
+  - name: DT_PREMIER_REMBOURSEMENT
+    description: '{{ doc(''DT_PREMIER_REMBOURSEMENT'') }}'
+  - name: DT_DERNIER_REMBOURSEMENT
+    description: '{{ doc(''DT_DERNIER_REMBOURSEMENT'') }}'
+- name: fct_remboursement
+  description: Fait remboursement (1 ligne par remboursement).
+  columns:
+  - name: ID_REMBOURSEMENT
+    description: '{{ doc(''ID_REMBOURSEMENT'') }}'
+    data_tests:
+    - unique
+    - not_null
+  - name: ID_PRET
+    description: '{{ doc(''ID_PRET'') }}'
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('fct_pret')
+          field: ID_PRET
+  - name: ID_EMPRUNTEUR
+    description: '{{ doc(''ID_EMPRUNTEUR'') }}'
+  - name: DT_REMBOURSEMENT
+    description: '{{ doc(''DT_REMBOURSEMENT'') }}'
+  - name: ID_DATE_REMBOURSEMENT
+    description: '{{ doc(''ID_DATE_REMBOURSEMENT'') }}'
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_date')
+          field: ID_DATE
+  - name: CD_MODE_REMBOURSEMENT
+    description: '{{ doc(''CD_MODE_REMBOURSEMENT'') }}'
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_mode_remboursement')
+          field: CD_MODE_REMBOURSEMENT
+  - name: CD_TYPE_PRET
+    description: '{{ doc(''CD_TYPE_PRET'') }}'
+  - name: MT_REMBOURSE
+    description: '{{ doc(''MT_REMBOURSE'') }}'
+  - name: MT_CAPITAL_PAYE
+    description: '{{ doc(''MT_CAPITAL_PAYE'') }}'
+  - name: MT_INTERET_PAYE
+    description: '{{ doc(''MT_INTERET_PAYE'') }}'
+  - name: NB_MOIS_DEPUIS_PRET
+    description: '{{ doc(''NB_MOIS_DEPUIS_PRET'') }}'
+- name: agg_portefeuille_segment
+  description: 'Production, encours et risque d''impayé par type de prêt x région x type d''emprunteur x tranche
+    d''âge, à la date d''arrêté.
+
+    '
+  data_tests:
+  - unique:
+      arguments:
+        column_name: LB_TYPE_PRET || '|' || LB_REGION || '|' || LB_TYPE_EMPRUNTEUR || '|' || LB_TRANCHE_AGE
+  columns:
+  - name: LB_TYPE_PRET
+    description: '{{ doc(''LB_TYPE_PRET'') }}'
+  - name: LB_REGION
+    description: '{{ doc(''LB_REGION'') }}'
+  - name: LB_TYPE_EMPRUNTEUR
+    description: '{{ doc(''LB_TYPE_EMPRUNTEUR'') }}'
+  - name: LB_TRANCHE_AGE
+    description: '{{ doc(''LB_TRANCHE_AGE'') }}'
+  - name: DT_ARRETE
+    description: '{{ doc(''DT_ARRETE'') }}'
+  - name: NB_PRETS
+    description: '{{ doc(''NB_PRETS'') }}'
+  - name: MT_PRODUCTION
+    description: '{{ doc(''MT_PRODUCTION'') }}'
+  - name: TX_INTERET_MOYEN_PONDERE
+    description: '{{ doc(''TX_INTERET_MOYEN_PONDERE'') }}'
+  - name: NB_PRETS_ACTIFS
+    description: '{{ doc(''NB_PRETS_ACTIFS'') }}'
+  - name: MT_ENCOURS
+    description: Somme des capitaux restants dus théoriques.
+  - name: NB_PRETS_IMPAYES
+    description: '{{ doc(''NB_PRETS_IMPAYES'') }}'
+  - name: MT_ENCOURS_IMPAYE
+    description: '{{ doc(''MT_ENCOURS_IMPAYE'') }}'
+  - name: TX_IMPAYE_NOMBRE
+    description: '{{ doc(''TX_IMPAYE_NOMBRE'') }}'
+  - name: TX_IMPAYE_ENCOURS
+    description: Part de l'encours portée par des prêts en impayé.
+- name: agg_encaissements_mensuels
+  description: Encaissements (capital + intérêts) par mois x mode de remboursement x type de prêt.
+  data_tests:
+  - unique:
+      arguments:
+        column_name: DT_MOIS || '|' || LB_MODE_REMBOURSEMENT || '|' || LB_TYPE_PRET
+  columns:
+  - name: DT_MOIS
+    description: '{{ doc(''DT_MOIS'') }}'
+  - name: LB_MODE_REMBOURSEMENT
+    description: '{{ doc(''LB_MODE_REMBOURSEMENT'') }}'
+  - name: LB_TYPE_PRET
+    description: '{{ doc(''LB_TYPE_PRET'') }}'
+  - name: NB_REMBOURSEMENTS
+    description: '{{ doc(''NB_REMBOURSEMENTS'') }}'
+  - name: NB_PRETS
+    description: '{{ doc(''NB_PRETS'') }}'
+  - name: MT_ENCAISSE
+    description: '{{ doc(''MT_ENCAISSE'') }}'
+  - name: MT_CAPITAL_ENCAISSE
+    description: '{{ doc(''MT_CAPITAL_ENCAISSE'') }}'
+  - name: MT_INTERETS_ENCAISSES
+    description: '{{ doc(''MT_INTERETS_ENCAISSES'') }}'
+  - name: TX_PART_INTERETS
+    description: '{{ doc(''TX_PART_INTERETS'') }}'
+- name: agg_production_mensuelle
+  description: Production de crédits par mois et type de prêt (volumes, montants, taux moyen pondéré, taux d'impayé).
+  data_tests:
+  - unique:
+      arguments:
+        column_name: DT_MOIS || '-' || CD_TYPE_PRET
+  columns:
+  - name: DT_MOIS
+    description: '{{ doc(''DT_MOIS'') }}'
+  - name: CD_TYPE_PRET
+    description: '{{ doc(''CD_TYPE_PRET'') }}'
+  - name: LB_TYPE_PRET
+    description: '{{ doc(''LB_TYPE_PRET'') }}'
+  - name: NB_PRETS
+    description: '{{ doc(''NB_PRETS'') }}'
+  - name: MT_PRODUCTION
+    description: '{{ doc(''MT_PRODUCTION'') }}'
+  - name: MT_PRET_MOYEN
+    description: '{{ doc(''MT_PRET_MOYEN'') }}'
+  - name: TX_INTERET_MOYEN_PONDERE
+    description: '{{ doc(''TX_INTERET_MOYEN_PONDERE'') }}'
+  - name: NB_DUREE_MOYENNE_MOIS
+    description: '{{ doc(''NB_DUREE_MOYENNE_MOIS'') }}'
+  - name: NB_PRETS_IMPAYES
+    description: '{{ doc(''NB_PRETS_IMPAYES'') }}'
+  - name: TX_IMPAYE
+    description: '{{ doc(''TX_IMPAYE'') }}'

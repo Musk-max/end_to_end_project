@@ -1,0 +1,38 @@
+unit_tests:
+  - name: ut_referentiel_dedoublonnage
+    description: >
+      Macro dedup_referentiel (via stg_type_pret) : doublons supprimés, codes normalisés
+      (trim + majuscules), codes vides ou fictifs ('', 'N/A') écartés.
+    model: stg_type_pret
+    given:
+      - input: source('bronze', 'TB_TYPE_PRET')
+        rows:
+          - {CD_TYPE_PRET: "TP001",   LB_TYPE_PRET: "Prêt étudiant"}
+          - {CD_TYPE_PRET: "TP001",   LB_TYPE_PRET: "Prêt étudiant"}
+          - {CD_TYPE_PRET: " tp002 ", LB_TYPE_PRET: " Prêt immobilier "}
+          - {CD_TYPE_PRET: "",        LB_TYPE_PRET: "Ligne vide"}
+          - {CD_TYPE_PRET: "N/A",     LB_TYPE_PRET: "Ligne fictive"}
+    expect:
+      rows:
+        - {CD_TYPE_PRET: "TP001", LB_TYPE_PRET: "Prêt étudiant"}
+        - {CD_TYPE_PRET: "TP002", LB_TYPE_PRET: "Prêt immobilier"}
+
+  - name: ut_periodicite_enrichie_par_seed
+    description: Le nombre d'échéances par an vient du seed ref_periodicite_echeances ; NULL si la périodicité y est absente.
+    model: stg_periodicite_remboursement
+    given:
+      - input: source('bronze', 'TB_PERIODICITE_REMBOURSEMENT')
+        rows:
+          - {CD_PERIODICITE_REMBOURSEMENT: "PR001", LB_PERIODICITE_REMBOURSEMENT: "Mensuelle"}
+          - {CD_PERIODICITE_REMBOURSEMENT: "PR001", LB_PERIODICITE_REMBOURSEMENT: "Mensuelle"}
+          - {CD_PERIODICITE_REMBOURSEMENT: "PR002", LB_PERIODICITE_REMBOURSEMENT: "Trimestrielle"}
+          - {CD_PERIODICITE_REMBOURSEMENT: "PR009", LB_PERIODICITE_REMBOURSEMENT: "Bimestrielle"}
+      - input: ref('ref_periodicite_echeances')
+        rows:
+          - {CD_PERIODICITE_REMBOURSEMENT: "PR001", NB_ECHEANCES_PAR_AN: 12, NB_MOIS_ENTRE_ECHEANCES: 1}
+          - {CD_PERIODICITE_REMBOURSEMENT: "PR002", NB_ECHEANCES_PAR_AN: 4,  NB_MOIS_ENTRE_ECHEANCES: 3}
+    expect:
+      rows:
+        - {CD_PERIODICITE_REMBOURSEMENT: "PR001", NB_ECHEANCES_PAR_AN: 12,   NB_MOIS_ENTRE_ECHEANCES: 1}
+        - {CD_PERIODICITE_REMBOURSEMENT: "PR002", NB_ECHEANCES_PAR_AN: 4,    NB_MOIS_ENTRE_ECHEANCES: 3}
+        - {CD_PERIODICITE_REMBOURSEMENT: "PR009", NB_ECHEANCES_PAR_AN: null, NB_MOIS_ENTRE_ECHEANCES: null}

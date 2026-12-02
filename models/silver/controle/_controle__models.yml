@@ -1,0 +1,144 @@
+version: 2
+models:
+- name: int_emprunteur_controle
+  description: 'Toutes les lignes de TB_EMPRUNTEUR : valeurs brutes (SRC_*), valeurs nettoyées, erreurs bloquantes
+    (LST_ERREURS), anomalies non bloquantes (LST_ANOMALIES), rang de doublon et motifs de rejet finaux (LST_MOTIFS_REJET).
+
+    '
+  columns:
+  - name: SRC_ID_EMPRUNTEUR
+    description: Valeur brute Bronze (TEXT, avant nettoyage) de `ID_EMPRUNTEUR`.
+  - name: SRC_LB_CIVILITE_EMPRUNTEUR
+    description: Valeur brute Bronze (TEXT, avant nettoyage) de `LB_CIVILITE_EMPRUNTEUR`.
+  - name: SRC_LB_NOM_EMPRUNTEUR
+    description: Valeur brute Bronze (TEXT, avant nettoyage) de `LB_NOM_EMPRUNTEUR`.
+  - name: SRC_LB_PRENOM_EMPRUNTEUR
+    description: Valeur brute Bronze (TEXT, avant nettoyage) de `LB_PRENOM_EMPRUNTEUR`.
+  - name: SRC_DT_NAISSANCE_EMPRUNTEUR
+    description: Valeur brute Bronze (TEXT, avant nettoyage) de `DT_NAISSANCE_EMPRUNTEUR`.
+  - name: SRC_LB_EMAIL_EMPRUNTEUR
+    description: Valeur brute Bronze (TEXT, avant nettoyage) de `LB_EMAIL_EMPRUNTEUR`.
+  - name: SRC_CD_POSTAL_EMPRUNTEUR
+    description: Valeur brute Bronze (TEXT, avant nettoyage) de `CD_POSTAL_EMPRUNTEUR`.
+  - name: SRC_CD_TYPE_EMPRUNTEUR
+    description: Valeur brute Bronze (TEXT, avant nettoyage) de `CD_TYPE_EMPRUNTEUR`.
+  - name: SRC_CD_STATUT_EMPRUNTEUR
+    description: Valeur brute Bronze (TEXT, avant nettoyage) de `CD_STATUT_EMPRUNTEUR`.
+  - name: ID_EMPRUNTEUR
+    description: '{{ doc(''ID_EMPRUNTEUR'') }}'
+  - name: LB_CIVILITE_EMPRUNTEUR
+    description: '{{ doc(''LB_CIVILITE_EMPRUNTEUR'') }}'
+  - name: LB_NOM_EMPRUNTEUR
+    description: '{{ doc(''LB_NOM_EMPRUNTEUR'') }}'
+  - name: LB_PRENOM_EMPRUNTEUR
+    description: '{{ doc(''LB_PRENOM_EMPRUNTEUR'') }}'
+  - name: DT_NAISSANCE_EMPRUNTEUR
+    description: '{{ doc(''DT_NAISSANCE_EMPRUNTEUR'') }}'
+  - name: LB_EMAIL_EMPRUNTEUR
+    description: '{{ doc(''LB_EMAIL_EMPRUNTEUR'') }}'
+  - name: CD_POSTAL_EMPRUNTEUR
+    description: '{{ doc(''CD_POSTAL_EMPRUNTEUR'') }}'
+  - name: CD_TYPE_EMPRUNTEUR
+    description: '{{ doc(''CD_TYPE_EMPRUNTEUR'') }}'
+  - name: CD_STATUT_EMPRUNTEUR
+    description: '{{ doc(''CD_STATUT_EMPRUNTEUR'') }}'
+  - name: CD_DEPARTEMENT
+    description: '{{ doc(''CD_DEPARTEMENT'') }}'
+  - name: LST_ERREURS
+    description: '{{ doc(''LST_ERREURS'') }}'
+  - name: LST_ANOMALIES
+    description: '{{ doc(''LST_ANOMALIES'') }}'
+  - name: NUM_OCCURRENCE
+    description: '{{ doc(''NUM_OCCURRENCE'') }}'
+  - name: LST_MOTIFS_REJET
+    description: '{{ doc(''LST_MOTIFS_REJET'') }}'
+  - name: LB_MOTIFS_REJET
+    description: '{{ doc(''LB_MOTIFS_REJET'') }}'
+  - name: LB_ANOMALIES
+    description: Anomalies non bloquantes séparées par des virgules (ex. « EMAIL_MANQUANT, CODE_POSTAL_INVALIDE »). NULL = fiche complète.
+- name: int_pret_controle
+  description: Toutes les lignes de TB_PRET avec valeurs brutes, nettoyées et motifs de rejet.
+  columns:
+  - name: SRC_ID_PRET
+    description: Valeur brute Bronze (TEXT, avant nettoyage) de `ID_PRET`.
+  - name: SRC_DT_PRET
+    description: Valeur brute Bronze (TEXT, avant nettoyage) de `DT_PRET`.
+  - name: SRC_MT_PRET
+    description: Valeur brute Bronze (TEXT, avant nettoyage) de `MT_PRET`.
+  - name: SRC_NB_DUREE_REMBOURSEMENT
+    description: Valeur brute Bronze (TEXT, avant nettoyage) de `NB_DUREE_REMBOURSEMENT`.
+  - name: SRC_TX_INTERET_PRET
+    description: Valeur brute Bronze (TEXT, avant nettoyage) de `TX_INTERET_PRET`.
+  - name: SRC_CD_TYPE_PRET
+    description: Valeur brute Bronze (TEXT, avant nettoyage) de `CD_TYPE_PRET`.
+  - name: SRC_ID_EMPRUNTEUR
+    description: Valeur brute Bronze (TEXT, avant nettoyage) de `ID_EMPRUNTEUR`.
+  - name: SRC_CD_STATUT_PRET
+    description: Valeur brute Bronze (TEXT, avant nettoyage) de `CD_STATUT_PRET`.
+  - name: SRC_CD_PERIODICITE_REMBOURSEMENT
+    description: Valeur brute Bronze (TEXT, avant nettoyage) de `CD_PERIODICITE_REMBOURSEMENT`.
+  - name: ID_PRET
+    description: '{{ doc(''ID_PRET'') }}'
+  - name: DT_PRET
+    description: '{{ doc(''DT_PRET'') }}'
+  - name: MT_PRET
+    description: '{{ doc(''MT_PRET'') }}'
+  - name: NB_DUREE_REMBOURSEMENT_MOIS
+    description: '{{ doc(''NB_DUREE_REMBOURSEMENT_MOIS'') }}'
+  - name: TX_INTERET_PRET
+    description: '{{ doc(''TX_INTERET_PRET'') }}'
+  - name: CD_TYPE_PRET
+    description: '{{ doc(''CD_TYPE_PRET'') }}'
+  - name: ID_EMPRUNTEUR
+    description: '{{ doc(''ID_EMPRUNTEUR'') }}'
+  - name: CD_STATUT_PRET
+    description: '{{ doc(''CD_STATUT_PRET'') }}'
+  - name: CD_PERIODICITE_REMBOURSEMENT
+    description: '{{ doc(''CD_PERIODICITE_REMBOURSEMENT'') }}'
+  - name: LST_ERREURS
+    description: '{{ doc(''LST_ERREURS'') }}'
+  - name: NUM_OCCURRENCE
+    description: '{{ doc(''NUM_OCCURRENCE'') }}'
+  - name: LST_MOTIFS_REJET
+    description: '{{ doc(''LST_MOTIFS_REJET'') }}'
+  - name: LB_MOTIFS_REJET
+    description: '{{ doc(''LB_MOTIFS_REJET'') }}'
+- name: int_remboursement_controle
+  description: Toutes les lignes de TB_REMBOURSEMENT avec valeurs brutes, nettoyées et motifs de rejet.
+  columns:
+  - name: SRC_ID_REMBOURSEMENT
+    description: Valeur brute Bronze (TEXT, avant nettoyage) de `ID_REMBOURSEMENT`.
+  - name: SRC_DT_REMBOURSEMENT
+    description: Valeur brute Bronze (TEXT, avant nettoyage) de `DT_REMBOURSEMENT`.
+  - name: SRC_MT_REMBOURSE
+    description: Valeur brute Bronze (TEXT, avant nettoyage) de `MT_REMBOURSE`.
+  - name: SRC_MT_CAPITAL_PAYE
+    description: Valeur brute Bronze (TEXT, avant nettoyage) de `MT_CAPITAL_PAYE`.
+  - name: SRC_MT_INTERET_PAYE
+    description: Valeur brute Bronze (TEXT, avant nettoyage) de `MT_INTERET_PAYE`.
+  - name: SRC_CD_MODE_REMBOURSEMENT
+    description: Valeur brute Bronze (TEXT, avant nettoyage) de `CD_MODE_REMBOURSEMENT`.
+  - name: SRC_ID_PRET
+    description: Valeur brute Bronze (TEXT, avant nettoyage) de `ID_PRET`.
+  - name: ID_REMBOURSEMENT
+    description: '{{ doc(''ID_REMBOURSEMENT'') }}'
+  - name: DT_REMBOURSEMENT
+    description: '{{ doc(''DT_REMBOURSEMENT'') }}'
+  - name: MT_REMBOURSE
+    description: '{{ doc(''MT_REMBOURSE'') }}'
+  - name: MT_CAPITAL_PAYE
+    description: '{{ doc(''MT_CAPITAL_PAYE'') }}'
+  - name: MT_INTERET_PAYE
+    description: '{{ doc(''MT_INTERET_PAYE'') }}'
+  - name: CD_MODE_REMBOURSEMENT
+    description: '{{ doc(''CD_MODE_REMBOURSEMENT'') }}'
+  - name: ID_PRET
+    description: '{{ doc(''ID_PRET'') }}'
+  - name: LST_ERREURS
+    description: '{{ doc(''LST_ERREURS'') }}'
+  - name: NUM_OCCURRENCE
+    description: '{{ doc(''NUM_OCCURRENCE'') }}'
+  - name: LST_MOTIFS_REJET
+    description: '{{ doc(''LST_MOTIFS_REJET'') }}'
+  - name: LB_MOTIFS_REJET
+    description: '{{ doc(''LB_MOTIFS_REJET'') }}'

@@ -1,0 +1,51 @@
+name: 'ipret'
+version: '1.0.0'
+profile: 'ipret'
+
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+# Architecture médaillon
+#   BRONZE : tables brutes (sources, chargées hors dbt) -> models/bronze/sources.yml
+#   SILVER : données nettoyées, typées, dédoublonnées  -> models/silver/stg_*
+#   GOLD   : modèle en étoile + agrégats pour la BI    -> models/gold/dim_*, fct_*, agg_*
+models:
+  ipret:
+    # descriptions dbt écrites en COMMENT sur les tables et colonnes Snowflake
+    +persist_docs:
+      relation: true
+      columns: true
+    silver:
+      +schema: SILVER
+      +materialized: table
+      controle:
+        # valeurs brutes + valeurs nettoyées + motifs : utile pour investiguer
+        +schema: QUALITE
+    qualite:
+      # rejets (rej_*) et tableaux de bord qualité (ctl_*)
+      +schema: QUALITE
+      +materialized: table
+    gold:
+      +schema: GOLD
+      +materialized: table
+
+# Seeds : référentiels internes versionnés dans seeds/*.csv (chargés par `dbt seed`)
+seeds:
+  ipret:
+    +schema: SILVER
+    +quote_columns: false
+    +persist_docs:
+      relation: true
+      columns: true
+
+data_tests:
+  ipret:
+    +store_failures: false

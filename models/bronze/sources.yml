@@ -1,0 +1,111 @@
+version: 2
+sources:
+- name: bronze
+  description: 'Données brutes de l''application de prêts, chargées telles quelles (toutes colonnes en TEXT). Aucune
+    transformation : nettoyage et typage sont faits en Silver.
+
+    '
+  database: IPRET
+  schema: BRONZE
+  tables:
+  - name: TB_PRET
+    description: Prêts accordés. Contient des doublons exacts.
+    columns:
+    - name: ID_PRET
+      description: Valeur BRUTE du Bronze (TEXT, non nettoyée). {{ doc('ID_PRET') }}
+    - name: DT_PRET
+      description: Valeur BRUTE du Bronze (TEXT, non nettoyée). {{ doc('DT_PRET') }}
+    - name: MT_PRET
+      description: Valeur BRUTE du Bronze (TEXT, non nettoyée). {{ doc('MT_PRET') }}
+    - name: NB_DUREE_REMBOURSEMENT
+      description: Valeur BRUTE du Bronze (TEXT, non nettoyée). {{ doc('NB_DUREE_REMBOURSEMENT') }}
+    - name: TX_INTERET_PRET
+      description: Valeur BRUTE du Bronze (TEXT, non nettoyée). {{ doc('TX_INTERET_PRET') }}
+    - name: CD_TYPE_PRET
+      description: Valeur BRUTE du Bronze (TEXT, non nettoyée). {{ doc('CD_TYPE_PRET') }}
+    - name: ID_EMPRUNTEUR
+      description: Valeur BRUTE du Bronze (TEXT, non nettoyée). {{ doc('ID_EMPRUNTEUR') }}
+    - name: CD_STATUT_PRET
+      description: Valeur BRUTE du Bronze (TEXT, non nettoyée). {{ doc('CD_STATUT_PRET') }}
+    - name: CD_PERIODICITE_REMBOURSEMENT
+      description: Valeur BRUTE du Bronze (TEXT, non nettoyée). {{ doc('CD_PERIODICITE_REMBOURSEMENT') }}
+  - name: TB_REMBOURSEMENT
+    description: Remboursements (échéances payées) des prêts.
+    columns:
+    - name: ID_REMBOURSEMENT
+      description: Valeur BRUTE du Bronze (TEXT, non nettoyée). {{ doc('ID_REMBOURSEMENT') }}
+    - name: DT_REMBOURSEMENT
+      description: Valeur BRUTE du Bronze (TEXT, non nettoyée). {{ doc('DT_REMBOURSEMENT') }}
+    - name: MT_REMBOURSE
+      description: Valeur BRUTE du Bronze (TEXT, non nettoyée). {{ doc('MT_REMBOURSE') }}
+    - name: MT_CAPITAL_PAYE
+      description: Valeur BRUTE du Bronze (TEXT, non nettoyée). {{ doc('MT_CAPITAL_PAYE') }}
+    - name: MT_INTERET_PAYE
+      description: Valeur BRUTE du Bronze (TEXT, non nettoyée). {{ doc('MT_INTERET_PAYE') }}
+    - name: CD_MODE_REMBOURSEMENT
+      description: Valeur BRUTE du Bronze (TEXT, non nettoyée). {{ doc('CD_MODE_REMBOURSEMENT') }}
+    - name: ID_PRET
+      description: Valeur BRUTE du Bronze (TEXT, non nettoyée). {{ doc('ID_PRET') }}
+  - name: TB_EMPRUNTEUR
+    description: Emprunteurs (personnes physiques).
+    columns:
+    - name: ID_EMPRUNTEUR
+      description: Valeur BRUTE du Bronze (TEXT, non nettoyée). {{ doc('ID_EMPRUNTEUR') }}
+    - name: LB_CIVILITE_EMPRUNTEUR
+      description: Valeur BRUTE du Bronze (TEXT, non nettoyée). {{ doc('LB_CIVILITE_EMPRUNTEUR') }}
+    - name: LB_NOM_EMPRUNTEUR
+      description: Valeur BRUTE du Bronze (TEXT, non nettoyée). {{ doc('LB_NOM_EMPRUNTEUR') }}
+    - name: LB_PRENOM_EMPRUNTEUR
+      description: Valeur BRUTE du Bronze (TEXT, non nettoyée). {{ doc('LB_PRENOM_EMPRUNTEUR') }}
+    - name: DT_NAISSANCE_EMPRUNTEUR
+      description: Valeur BRUTE du Bronze (TEXT, non nettoyée). {{ doc('DT_NAISSANCE_EMPRUNTEUR') }}
+    - name: LB_EMAIL_EMPRUNTEUR
+      description: Valeur BRUTE du Bronze (TEXT, non nettoyée). {{ doc('LB_EMAIL_EMPRUNTEUR') }}
+    - name: CD_POSTAL_EMPRUNTEUR
+      description: Valeur BRUTE du Bronze (TEXT, non nettoyée). {{ doc('CD_POSTAL_EMPRUNTEUR') }}
+    - name: CD_TYPE_EMPRUNTEUR
+      description: Valeur BRUTE du Bronze (TEXT, non nettoyée). {{ doc('CD_TYPE_EMPRUNTEUR') }}
+    - name: CD_STATUT_EMPRUNTEUR
+      description: Valeur BRUTE du Bronze (TEXT, non nettoyée). {{ doc('CD_STATUT_EMPRUNTEUR') }}
+  - name: TB_TYPE_PRET
+    description: Référentiel des types de prêt (avec doublons).
+    columns:
+    - name: CD_TYPE_PRET
+      description: Valeur BRUTE du Bronze (TEXT, non nettoyée). {{ doc('CD_TYPE_PRET') }}
+    - name: LB_TYPE_PRET
+      description: Valeur BRUTE du Bronze (TEXT, non nettoyée). {{ doc('LB_TYPE_PRET') }}
+  - name: TB_STATUT_PRET
+    description: Référentiel des statuts de prêt (avec doublons).
+    columns:
+    - name: CD_STATUT_PRET
+      description: Valeur BRUTE du Bronze (TEXT, non nettoyée). {{ doc('CD_STATUT_PRET') }}
+    - name: LB_STATUT_PRET
+      description: Valeur BRUTE du Bronze (TEXT, non nettoyée). {{ doc('LB_STATUT_PRET') }}
+  - name: TB_TYPE_EMPRUNTEUR
+    description: Référentiel des types d'emprunteur (avec doublons).
+    columns:
+    - name: CD_TYPE_EMPRUNTEUR
+      description: Valeur BRUTE du Bronze (TEXT, non nettoyée). {{ doc('CD_TYPE_EMPRUNTEUR') }}
+    - name: LB_TYPE_EMPRUNTEUR
+      description: Valeur BRUTE du Bronze (TEXT, non nettoyée). {{ doc('LB_TYPE_EMPRUNTEUR') }}
+  - name: TB_STATUT_EMPRUNTEUR
+    description: Référentiel des statuts d'emprunteur (avec doublons).
+    columns:
+    - name: CD_STATUT_EMPRUNTEUR
+      description: Valeur BRUTE du Bronze (TEXT, non nettoyée). {{ doc('CD_STATUT_EMPRUNTEUR') }}
+    - name: LB_STATUT_EMPRUNTEUR
+      description: Valeur BRUTE du Bronze (TEXT, non nettoyée). {{ doc('LB_STATUT_EMPRUNTEUR') }}
+  - name: TB_MODE_REMBOURSEMENT
+    description: Référentiel des modes de remboursement (avec doublons).
+    columns:
+    - name: CD_MODE_REMBOURSEMENT
+      description: Valeur BRUTE du Bronze (TEXT, non nettoyée). {{ doc('CD_MODE_REMBOURSEMENT') }}
+    - name: LB_MODE_REMBOURSEMENT
+      description: Valeur BRUTE du Bronze (TEXT, non nettoyée). {{ doc('LB_MODE_REMBOURSEMENT') }}
+  - name: TB_PERIODICITE_REMBOURSEMENT
+    description: Référentiel des périodicités de remboursement (avec doublons).
+    columns:
+    - name: CD_PERIODICITE_REMBOURSEMENT
+      description: Valeur BRUTE du Bronze (TEXT, non nettoyée). {{ doc('CD_PERIODICITE_REMBOURSEMENT') }}
+    - name: LB_PERIODICITE_REMBOURSEMENT
+      description: Valeur BRUTE du Bronze (TEXT, non nettoyée). {{ doc('LB_PERIODICITE_REMBOURSEMENT') }}

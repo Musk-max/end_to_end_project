@@ -1,0 +1,238 @@
+version: 2
+models:
+- name: stg_type_pret
+  description: Types de prêt, dédoublonnés.
+  columns:
+  - name: CD_TYPE_PRET
+    description: '{{ doc(''CD_TYPE_PRET'') }}'
+    data_tests:
+    - unique
+    - not_null
+  - name: LB_TYPE_PRET
+    description: '{{ doc(''LB_TYPE_PRET'') }}'
+    data_tests:
+    - not_null
+- name: stg_statut_pret
+  description: Statuts de prêt, dédoublonnés.
+  columns:
+  - name: CD_STATUT_PRET
+    description: '{{ doc(''CD_STATUT_PRET'') }}'
+    data_tests:
+    - unique
+    - not_null
+  - name: LB_STATUT_PRET
+    description: '{{ doc(''LB_STATUT_PRET'') }}'
+    data_tests:
+    - not_null
+- name: stg_type_emprunteur
+  description: Types d'emprunteur, dédoublonnés.
+  columns:
+  - name: CD_TYPE_EMPRUNTEUR
+    description: '{{ doc(''CD_TYPE_EMPRUNTEUR'') }}'
+    data_tests:
+    - unique
+    - not_null
+  - name: LB_TYPE_EMPRUNTEUR
+    description: '{{ doc(''LB_TYPE_EMPRUNTEUR'') }}'
+    data_tests:
+    - not_null
+- name: stg_statut_emprunteur
+  description: Statuts d'emprunteur, dédoublonnés.
+  columns:
+  - name: CD_STATUT_EMPRUNTEUR
+    description: '{{ doc(''CD_STATUT_EMPRUNTEUR'') }}'
+    data_tests:
+    - unique
+    - not_null
+  - name: LB_STATUT_EMPRUNTEUR
+    description: '{{ doc(''LB_STATUT_EMPRUNTEUR'') }}'
+    data_tests:
+    - not_null
+- name: stg_mode_remboursement
+  description: Modes de remboursement, dédoublonnés.
+  columns:
+  - name: CD_MODE_REMBOURSEMENT
+    description: '{{ doc(''CD_MODE_REMBOURSEMENT'') }}'
+    data_tests:
+    - unique
+    - not_null
+  - name: LB_MODE_REMBOURSEMENT
+    description: '{{ doc(''LB_MODE_REMBOURSEMENT'') }}'
+    data_tests:
+    - not_null
+- name: stg_periodicite_remboursement
+  description: Périodicités de remboursement, dédoublonnées, avec le nombre d'échéances par an.
+  columns:
+  - name: CD_PERIODICITE_REMBOURSEMENT
+    description: '{{ doc(''CD_PERIODICITE_REMBOURSEMENT'') }}'
+    data_tests:
+    - unique
+    - not_null
+  - name: LB_PERIODICITE_REMBOURSEMENT
+    description: '{{ doc(''LB_PERIODICITE_REMBOURSEMENT'') }}'
+  - name: NB_ECHEANCES_PAR_AN
+    description: 12 = mensuelle, 4 = trimestrielle, 2 = semestrielle, 1 = annuelle.
+    data_tests:
+    - not_null
+    - accepted_values:
+        arguments:
+          values:
+          - 1
+          - 2
+          - 4
+          - 12
+          quote: false
+  - name: NB_MOIS_ENTRE_ECHEANCES
+    description: '{{ doc(''NB_MOIS_ENTRE_ECHEANCES'') }}'
+- name: stg_emprunteur
+  description: 'Emprunteurs nettoyés. Les valeurs fictives ('''', ''N/A'', ''NULL'', ''-'') sont mises à NULL, les
+    emails et codes postaux invalides sont mis à NULL.
+
+    '
+  columns:
+  - name: ID_EMPRUNTEUR
+    description: '{{ doc(''ID_EMPRUNTEUR'') }}'
+    data_tests:
+    - unique
+    - not_null
+  - name: LB_CIVILITE_EMPRUNTEUR
+    description: '{{ doc(''LB_CIVILITE_EMPRUNTEUR'') }}'
+    data_tests:
+    - accepted_values:
+        arguments:
+          values:
+          - M.
+          - Mme
+  - name: LB_NOM_EMPRUNTEUR
+    description: '{{ doc(''LB_NOM_EMPRUNTEUR'') }}'
+  - name: LB_PRENOM_EMPRUNTEUR
+    description: '{{ doc(''LB_PRENOM_EMPRUNTEUR'') }}'
+  - name: DT_NAISSANCE_EMPRUNTEUR
+    description: '{{ doc(''DT_NAISSANCE_EMPRUNTEUR'') }}'
+    data_tests:
+    - not_null
+  - name: LB_EMAIL_EMPRUNTEUR
+    description: '{{ doc(''LB_EMAIL_EMPRUNTEUR'') }}'
+  - name: CD_POSTAL_EMPRUNTEUR
+    description: '{{ doc(''CD_POSTAL_EMPRUNTEUR'') }}'
+  - name: CD_DEPARTEMENT
+    description: Département déduit du code postal (gère la Corse 2A/2B et les DROM 97x).
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('ref_departement')
+          field: CD_DEPARTEMENT
+  - name: CD_TYPE_EMPRUNTEUR
+    description: '{{ doc(''CD_TYPE_EMPRUNTEUR'') }}'
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('stg_type_emprunteur')
+          field: CD_TYPE_EMPRUNTEUR
+  - name: CD_STATUT_EMPRUNTEUR
+    description: '{{ doc(''CD_STATUT_EMPRUNTEUR'') }}'
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('stg_statut_emprunteur')
+          field: CD_STATUT_EMPRUNTEUR
+  - name: LST_ANOMALIES
+    description: '{{ doc(''LST_ANOMALIES'') }}'
+- name: stg_pret
+  description: Prêts typés (dates, montants, taux) et dédoublonnés sur ID_PRET.
+  columns:
+  - name: ID_PRET
+    description: '{{ doc(''ID_PRET'') }}'
+    data_tests:
+    - unique
+    - not_null
+  - name: DT_PRET
+    description: '{{ doc(''DT_PRET'') }}'
+    data_tests:
+    - not_null
+  - name: MT_PRET
+    description: Montant emprunté (EUR).
+    data_tests:
+    - not_null
+  - name: NB_DUREE_REMBOURSEMENT_MOIS
+    description: Durée du prêt en mois.
+    data_tests:
+    - not_null
+  - name: TX_INTERET_PRET
+    description: Taux d'intérêt annuel en % (ex. 3.74 = 3,74 %).
+    data_tests:
+    - not_null
+  - name: CD_TYPE_PRET
+    description: '{{ doc(''CD_TYPE_PRET'') }}'
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('stg_type_pret')
+          field: CD_TYPE_PRET
+  - name: ID_EMPRUNTEUR
+    description: '{{ doc(''ID_EMPRUNTEUR'') }}'
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('stg_emprunteur')
+          field: ID_EMPRUNTEUR
+  - name: CD_STATUT_PRET
+    description: '{{ doc(''CD_STATUT_PRET'') }}'
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('stg_statut_pret')
+          field: CD_STATUT_PRET
+  - name: CD_PERIODICITE_REMBOURSEMENT
+    description: '{{ doc(''CD_PERIODICITE_REMBOURSEMENT'') }}'
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('stg_periodicite_remboursement')
+          field: CD_PERIODICITE_REMBOURSEMENT
+- name: stg_remboursement
+  description: Remboursements typés (dates multi-formats et montants FR/US normalisés).
+  columns:
+  - name: ID_REMBOURSEMENT
+    description: '{{ doc(''ID_REMBOURSEMENT'') }}'
+    data_tests:
+    - unique
+    - not_null
+  - name: DT_REMBOURSEMENT
+    description: '{{ doc(''DT_REMBOURSEMENT'') }}'
+    data_tests:
+    - not_null
+  - name: MT_REMBOURSE
+    description: '{{ doc(''MT_REMBOURSE'') }}'
+    data_tests:
+    - not_null
+  - name: MT_CAPITAL_PAYE
+    description: '{{ doc(''MT_CAPITAL_PAYE'') }}'
+    data_tests:
+    - not_null
+  - name: MT_INTERET_PAYE
+    description: '{{ doc(''MT_INTERET_PAYE'') }}'
+    data_tests:
+    - not_null
+  - name: CD_MODE_REMBOURSEMENT
+    description: '{{ doc(''CD_MODE_REMBOURSEMENT'') }}'
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('stg_mode_remboursement')
+          field: CD_MODE_REMBOURSEMENT
+  - name: ID_PRET
+    description: '{{ doc(''ID_PRET'') }}'
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('stg_pret')
+          field: ID_PRET

@@ -1,0 +1,110 @@
+unit_tests:
+  # Valeurs attendues calculées à la main (arrondi au centime, demi supérieur)
+  - name: ut_fct_pret_echeance_et_encours
+    description: >
+      fct_pret : annuité constante, coût du crédit, échéances échues (bornées), capital restant dû
+      théorique, prêt soldé / arrivé à terme / pas encore commencé, âge à la souscription
+      et agrégation des remboursements. Date d'arrêté fixée par variable.
+    model: fct_pret
+    overrides:
+      vars:
+        date_arrete: "2024-03-15"
+    given:
+      - input: ref('stg_pret')
+        rows:
+          # A : taux 0 %          B : 1 000 € à 12 % sur 12 mois    C : périodicité annuelle
+          # D : soldé             E : impayé arrivé à terme         F : octroyé après la date d'arrêté
+          - {ID_PRET: 1, DT_PRET: "2024-01-15", MT_PRET: 12000, NB_DUREE_REMBOURSEMENT_MOIS: 12,  TX_INTERET_PRET: 0,   CD_TYPE_PRET: "TP001", ID_EMPRUNTEUR: 100, CD_STATUT_PRET: "SP001", CD_PERIODICITE_REMBOURSEMENT: "PR001"}
+          - {ID_PRET: 2, DT_PRET: "2024-01-15", MT_PRET: 1000,  NB_DUREE_REMBOURSEMENT_MOIS: 12,  TX_INTERET_PRET: 12,  CD_TYPE_PRET: "TP001", ID_EMPRUNTEUR: 100, CD_STATUT_PRET: "SP001", CD_PERIODICITE_REMBOURSEMENT: "PR001"}
+          - {ID_PRET: 3, DT_PRET: "2022-03-15", MT_PRET: 10000, NB_DUREE_REMBOURSEMENT_MOIS: 60,  TX_INTERET_PRET: 5,   CD_TYPE_PRET: "TP002", ID_EMPRUNTEUR: 100, CD_STATUT_PRET: "SP001", CD_PERIODICITE_REMBOURSEMENT: "PR004"}
+          - {ID_PRET: 4, DT_PRET: "2024-01-15", MT_PRET: 50000, NB_DUREE_REMBOURSEMENT_MOIS: 120, TX_INTERET_PRET: 3,   CD_TYPE_PRET: "TP002", ID_EMPRUNTEUR: 100, CD_STATUT_PRET: "SP002", CD_PERIODICITE_REMBOURSEMENT: "PR001"}
+          - {ID_PRET: 5, DT_PRET: "2020-01-15", MT_PRET: 2400,  NB_DUREE_REMBOURSEMENT_MOIS: 24,  TX_INTERET_PRET: 6,   CD_TYPE_PRET: "TP003", ID_EMPRUNTEUR: 100, CD_STATUT_PRET: "SP003", CD_PERIODICITE_REMBOURSEMENT: "PR001"}
+          - {ID_PRET: 6, DT_PRET: "2024-06-01", MT_PRET: 6000,  NB_DUREE_REMBOURSEMENT_MOIS: 12,  TX_INTERET_PRET: 2.4, CD_TYPE_PRET: "TP003", ID_EMPRUNTEUR: 100, CD_STATUT_PRET: "SP001", CD_PERIODICITE_REMBOURSEMENT: "PR002"}
+      - input: ref('stg_remboursement')
+        rows:
+          - {ID_REMBOURSEMENT: 10, DT_REMBOURSEMENT: "2024-02-15", MT_REMBOURSE: 1000, MT_CAPITAL_PAYE: 1000, MT_INTERET_PAYE: 0, CD_MODE_REMBOURSEMENT: "MR004", ID_PRET: 1}
+          - {ID_REMBOURSEMENT: 11, DT_REMBOURSEMENT: "2024-03-15", MT_REMBOURSE: 1000, MT_CAPITAL_PAYE: 1000, MT_INTERET_PAYE: 0, CD_MODE_REMBOURSEMENT: "MR004", ID_PRET: 1}
+      - input: ref('stg_type_pret')
+        rows:
+          - {CD_TYPE_PRET: "TP001", LB_TYPE_PRET: "Prêt étudiant"}
+          - {CD_TYPE_PRET: "TP002", LB_TYPE_PRET: "Prêt immobilier"}
+          - {CD_TYPE_PRET: "TP003", LB_TYPE_PRET: "Prêt automobile"}
+      - input: ref('stg_statut_pret')
+        rows:
+          - {CD_STATUT_PRET: "SP001", LB_STATUT_PRET: "En cours"}
+          - {CD_STATUT_PRET: "SP002", LB_STATUT_PRET: "Soldé"}
+          - {CD_STATUT_PRET: "SP003", LB_STATUT_PRET: "Impayé"}
+      - input: ref('stg_periodicite_remboursement')
+        rows:
+          - {CD_PERIODICITE_REMBOURSEMENT: "PR001", LB_PERIODICITE_REMBOURSEMENT: "Mensuelle",     NB_ECHEANCES_PAR_AN: 12}
+          - {CD_PERIODICITE_REMBOURSEMENT: "PR002", LB_PERIODICITE_REMBOURSEMENT: "Trimestrielle", NB_ECHEANCES_PAR_AN: 4}
+          - {CD_PERIODICITE_REMBOURSEMENT: "PR004", LB_PERIODICITE_REMBOURSEMENT: "Annuelle",      NB_ECHEANCES_PAR_AN: 1}
+      - input: ref('stg_emprunteur')
+        # anniversaire le 16/01 : le prêt du 15/01/2024 est souscrit à 33 ans, pas 34
+        rows: [{ID_EMPRUNTEUR: 100, DT_NAISSANCE_EMPRUNTEUR: "1990-01-16"}]
+    expect:
+      rows:
+        - {ID_PRET: 1, DT_ARRETE: "2024-03-15", NB_ECHEANCES_ECHUES: 2,  NB_ECHEANCES_RESTANTES: 10,  MT_ECHEANCE_THEORIQUE: 1000.00, MT_COUT_TOTAL_CREDIT: 0.00,    MT_CAPITAL_RESTANT_DU: 10000.00, FL_ACTIF: true,  FL_IMPAYE: false, NB_AGE_EMPRUNTEUR_SOUSCRIPTION: 33, NB_REMBOURSEMENTS: 2, MT_TOTAL_REMBOURSE: 2000}
+        - {ID_PRET: 2, DT_ARRETE: "2024-03-15", NB_ECHEANCES_ECHUES: 2,  NB_ECHEANCES_RESTANTES: 10,  MT_ECHEANCE_THEORIQUE: 88.85,   MT_COUT_TOTAL_CREDIT: 66.20,   MT_CAPITAL_RESTANT_DU: 841.51,   FL_ACTIF: true,  FL_IMPAYE: false, NB_AGE_EMPRUNTEUR_SOUSCRIPTION: 33, NB_REMBOURSEMENTS: 0, MT_TOTAL_REMBOURSE: 0}
+        - {ID_PRET: 3, DT_ARRETE: "2024-03-15", NB_ECHEANCES_ECHUES: 2,  NB_ECHEANCES_RESTANTES: 3,   MT_ECHEANCE_THEORIQUE: 2309.75, MT_COUT_TOTAL_CREDIT: 1548.75, MT_CAPITAL_RESTANT_DU: 6290.02,  FL_ACTIF: true,  FL_IMPAYE: false, NB_AGE_EMPRUNTEUR_SOUSCRIPTION: 32, NB_REMBOURSEMENTS: 0, MT_TOTAL_REMBOURSE: 0}
+        - {ID_PRET: 4, DT_ARRETE: "2024-03-15", NB_ECHEANCES_ECHUES: 2,  NB_ECHEANCES_RESTANTES: 118, MT_ECHEANCE_THEORIQUE: 482.80,  MT_COUT_TOTAL_CREDIT: 7936.00, MT_CAPITAL_RESTANT_DU: 0,        FL_ACTIF: false, FL_IMPAYE: false, NB_AGE_EMPRUNTEUR_SOUSCRIPTION: 33, NB_REMBOURSEMENTS: 0, MT_TOTAL_REMBOURSE: 0}
+        - {ID_PRET: 5, DT_ARRETE: "2024-03-15", NB_ECHEANCES_ECHUES: 24, NB_ECHEANCES_RESTANTES: 0,   MT_ECHEANCE_THEORIQUE: 106.37,  MT_COUT_TOTAL_CREDIT: 152.88,  MT_CAPITAL_RESTANT_DU: 0,        FL_ACTIF: false, FL_IMPAYE: true,  NB_AGE_EMPRUNTEUR_SOUSCRIPTION: 29, NB_REMBOURSEMENTS: 0, MT_TOTAL_REMBOURSE: 0}
+        - {ID_PRET: 6, DT_ARRETE: "2024-03-15", NB_ECHEANCES_ECHUES: 0,  NB_ECHEANCES_RESTANTES: 4,   MT_ECHEANCE_THEORIQUE: 1522.57, MT_COUT_TOTAL_CREDIT: 90.28,   MT_CAPITAL_RESTANT_DU: 6000.00,  FL_ACTIF: true,  FL_IMPAYE: false, NB_AGE_EMPRUNTEUR_SOUSCRIPTION: 34, NB_REMBOURSEMENTS: 0, MT_TOTAL_REMBOURSE: 0}
+
+  - name: ut_dim_emprunteur_valeurs_manquantes
+    description: >
+      dim_emprunteur : libellés département / région via seed, « Non renseigné » pour les attributs
+      d'analyse manquants, tranche d'âge et indicateurs de complétude.
+    model: dim_emprunteur
+    given:
+      - input: ref('stg_emprunteur')
+        format: sql
+        # dates de naissance relatives à aujourd'hui pour que l'âge (donc la tranche) reste stable
+        rows: |
+          select 1::number as ID_EMPRUNTEUR, 'Mme' as LB_CIVILITE_EMPRUNTEUR, 'Dupont' as LB_NOM_EMPRUNTEUR,
+                 'Marie' as LB_PRENOM_EMPRUNTEUR,
+                 dateadd('day', -10, dateadd('year', -30, current_date())) as DT_NAISSANCE_EMPRUNTEUR,
+                 'marie@free.fr' as LB_EMAIL_EMPRUNTEUR, '20000' as CD_POSTAL_EMPRUNTEUR, '2A' as CD_DEPARTEMENT,
+                 'TE002' as CD_TYPE_EMPRUNTEUR, 'SE001' as CD_STATUT_EMPRUNTEUR, array_construct() as LST_ANOMALIES
+          union all
+          select 2, null, 'Martin', 'Paul',
+                 dateadd('day', -10, dateadd('year', -70, current_date())),
+                 null, null, null, 'TE003', 'SE002',
+                 array_construct('CIVILITE_MANQUANT', 'EMAIL_MANQUANT', 'CODE_POSTAL_MANQUANT')
+      - input: ref('stg_type_emprunteur')
+        rows:
+          - {CD_TYPE_EMPRUNTEUR: "TE002", LB_TYPE_EMPRUNTEUR: "Salarié"}
+          - {CD_TYPE_EMPRUNTEUR: "TE003", LB_TYPE_EMPRUNTEUR: "Retraité"}
+      - input: ref('stg_statut_emprunteur')
+        rows:
+          - {CD_STATUT_EMPRUNTEUR: "SE001", LB_STATUT_EMPRUNTEUR: "Actif"}
+          - {CD_STATUT_EMPRUNTEUR: "SE002", LB_STATUT_EMPRUNTEUR: "Suspendu"}
+      - input: ref('ref_departement')
+        rows:
+          - {CD_DEPARTEMENT: "2A", LB_DEPARTEMENT: "Corse-du-Sud", LB_REGION: "Corse"}
+      - input: ref('ref_tranche_age')
+        rows:
+          - {CD_TRANCHE_AGE: "TA1", LB_TRANCHE_AGE: "18-25 ans",      NB_AGE_MIN: 0,  NB_AGE_MAX: 25,  NB_ORDRE: 1}
+          - {CD_TRANCHE_AGE: "TA2", LB_TRANCHE_AGE: "26-35 ans",      NB_AGE_MIN: 26, NB_AGE_MAX: 35,  NB_ORDRE: 2}
+          - {CD_TRANCHE_AGE: "TA6", LB_TRANCHE_AGE: "66 ans et plus", NB_AGE_MIN: 66, NB_AGE_MAX: 150, NB_ORDRE: 6}
+    expect:
+      rows:
+        - {ID_EMPRUNTEUR: 1, NB_AGE: 30, LB_TRANCHE_AGE: "26-35 ans",      LB_CIVILITE_EMPRUNTEUR: "Mme",           CD_DEPARTEMENT: "2A", LB_DEPARTEMENT: "Corse-du-Sud",  LB_REGION: "Corse",         LB_TYPE_EMPRUNTEUR: "Salarié",  LB_STATUT_EMPRUNTEUR: "Actif",    FL_EMAIL_RENSEIGNE: true,  FL_FICHE_COMPLETE: true}
+        - {ID_EMPRUNTEUR: 2, NB_AGE: 70, LB_TRANCHE_AGE: "66 ans et plus", LB_CIVILITE_EMPRUNTEUR: "Non renseigné", CD_DEPARTEMENT: "NR", LB_DEPARTEMENT: "Non renseigné", LB_REGION: "Non renseigné", LB_TYPE_EMPRUNTEUR: "Retraité", LB_STATUT_EMPRUNTEUR: "Suspendu", FL_EMAIL_RENSEIGNE: false, FL_FICHE_COMPLETE: false}
+
+  - name: ut_agg_production_mensuelle
+    description: Agrégation par mois x type de prêt, taux moyen pondéré par le montant et taux d'impayé.
+    model: agg_production_mensuelle
+    given:
+      - input: ref('fct_pret')
+        rows:
+          - {DT_PRET: "2024-01-05", CD_TYPE_PRET: "TP002", LB_TYPE_PRET: "Prêt immobilier", MT_PRET: 1000, TX_INTERET_PRET: 2, NB_DUREE_REMBOURSEMENT_MOIS: 120, FL_IMPAYE: false}
+          - {DT_PRET: "2024-01-20", CD_TYPE_PRET: "TP002", LB_TYPE_PRET: "Prêt immobilier", MT_PRET: 3000, TX_INTERET_PRET: 4, NB_DUREE_REMBOURSEMENT_MOIS: 240, FL_IMPAYE: true}
+          - {DT_PRET: "2024-02-10", CD_TYPE_PRET: "TP002", LB_TYPE_PRET: "Prêt immobilier", MT_PRET: 5000, TX_INTERET_PRET: 3, NB_DUREE_REMBOURSEMENT_MOIS: 180, FL_IMPAYE: false}
+          - {DT_PRET: "2024-01-12", CD_TYPE_PRET: "TP003", LB_TYPE_PRET: "Prêt automobile", MT_PRET: 2000, TX_INTERET_PRET: 5, NB_DUREE_REMBOURSEMENT_MOIS: 48,  FL_IMPAYE: false}
+    expect:
+      rows:
+        # (1000 x 2 + 3000 x 4) / 4000 = 3,5 %
+        - {DT_MOIS: "2024-01-01", CD_TYPE_PRET: "TP002", NB_PRETS: 2, MT_PRODUCTION: 4000, MT_PRET_MOYEN: 2000, TX_INTERET_MOYEN_PONDERE: 3.5, NB_DUREE_MOYENNE_MOIS: 180, NB_PRETS_IMPAYES: 1, TX_IMPAYE: 0.5}
+        - {DT_MOIS: "2024-02-01", CD_TYPE_PRET: "TP002", NB_PRETS: 1, MT_PRODUCTION: 5000, MT_PRET_MOYEN: 5000, TX_INTERET_MOYEN_PONDERE: 3,   NB_DUREE_MOYENNE_MOIS: 180, NB_PRETS_IMPAYES: 0, TX_IMPAYE: 0}
+        - {DT_MOIS: "2024-01-01", CD_TYPE_PRET: "TP003", NB_PRETS: 1, MT_PRODUCTION: 2000, MT_PRET_MOYEN: 2000, TX_INTERET_MOYEN_PONDERE: 5,   NB_DUREE_MOYENNE_MOIS: 48,  NB_PRETS_IMPAYES: 0, TX_IMPAYE: 0}

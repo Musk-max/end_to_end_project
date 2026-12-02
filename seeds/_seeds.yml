@@ -1,0 +1,71 @@
+version: 2
+seeds:
+- name: ref_departement
+  description: Départements français (métropole + DROM) et leur région (découpage 2016).
+  config:
+    column_types:
+      CD_DEPARTEMENT: varchar(3)
+      LB_DEPARTEMENT: varchar(50)
+      LB_REGION: varchar(50)
+  columns:
+  - name: CD_DEPARTEMENT
+    description: Code INSEE du département ('01', '2A', '971'...).
+    data_tests:
+    - unique
+    - not_null
+  - name: LB_DEPARTEMENT
+    description: '{{ doc(''LB_DEPARTEMENT'') }}'
+  - name: LB_REGION
+    description: '{{ doc(''LB_REGION'') }}'
+    data_tests:
+    - not_null
+- name: ref_periodicite_echeances
+  description: Nombre d'échéances par an pour chaque périodicité de remboursement.
+  config:
+    column_types:
+      CD_PERIODICITE_REMBOURSEMENT: varchar(10)
+      NB_ECHEANCES_PAR_AN: number(2,0)
+      NB_MOIS_ENTRE_ECHEANCES: number(2,0)
+  columns:
+  - name: CD_PERIODICITE_REMBOURSEMENT
+    description: '{{ doc(''CD_PERIODICITE_REMBOURSEMENT'') }}'
+    data_tests:
+    - unique
+    - not_null
+  - name: NB_ECHEANCES_PAR_AN
+    description: '{{ doc(''NB_ECHEANCES_PAR_AN'') }}'
+    data_tests:
+    - not_null
+    - accepted_values:
+        arguments:
+          values:
+          - 1
+          - 2
+          - 4
+          - 12
+          quote: false
+  - name: NB_MOIS_ENTRE_ECHEANCES
+    description: '{{ doc(''NB_MOIS_ENTRE_ECHEANCES'') }}'
+- name: ref_tranche_age
+  description: Tranches d'âge utilisées pour la segmentation des emprunteurs (bornes incluses).
+  config:
+    column_types:
+      CD_TRANCHE_AGE: varchar(5)
+      LB_TRANCHE_AGE: varchar(30)
+      NB_AGE_MIN: number(3,0)
+      NB_AGE_MAX: number(3,0)
+      NB_ORDRE: number(2,0)
+  columns:
+  - name: CD_TRANCHE_AGE
+    description: '{{ doc(''CD_TRANCHE_AGE'') }}'
+    data_tests:
+    - unique
+    - not_null
+  - name: LB_TRANCHE_AGE
+    description: '{{ doc(''LB_TRANCHE_AGE'') }}'
+  - name: NB_AGE_MIN
+    description: '{{ doc(''NB_AGE_MIN'') }}'
+  - name: NB_AGE_MAX
+    description: '{{ doc(''NB_AGE_MAX'') }}'
+  - name: NB_ORDRE
+    description: '{{ doc(''NB_ORDRE'') }}'

@@ -1,0 +1,2 @@
+-- Emprunteurs rejetés : valeurs brutes Bronze + motifs
+{{ select_rejets(ref('int_emprunteur_controle'), ['ID_EMPRUNTEUR','LB_CIVILITE_EMPRUNTEUR','LB_NOM_EMPRUNTEUR','LB_PRENOM_EMPRUNTEUR','DT_NAISSANCE_EMPRUNTEUR','LB_EMAIL_EMPRUNTEUR','CD_POSTAL_EMPRUNTEUR','CD_TYPE_EMPRUNTEUR','CD_STATUT_EMPRUNTEUR']) }}

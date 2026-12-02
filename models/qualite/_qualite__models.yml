@@ -1,0 +1,155 @@
+version: 2
+models:
+- name: rej_emprunteur
+  description: 'Emprunteurs écartés du Silver, avec leurs valeurs BRUTES d''origine et la liste des motifs. Les
+    anomalies non bloquantes (email, code postal, civilité...) ne sont pas des rejets : voir stg_emprunteur.LST_ANOMALIES
+    et ctl_motifs.
+
+    '
+  columns:
+  - name: ID_EMPRUNTEUR
+    description: Valeur BRUTE du Bronze (TEXT, non nettoyée). {{ doc('ID_EMPRUNTEUR') }}
+  - name: LB_CIVILITE_EMPRUNTEUR
+    description: Valeur BRUTE du Bronze (TEXT, non nettoyée). {{ doc('LB_CIVILITE_EMPRUNTEUR') }}
+  - name: LB_NOM_EMPRUNTEUR
+    description: Valeur BRUTE du Bronze (TEXT, non nettoyée). {{ doc('LB_NOM_EMPRUNTEUR') }}
+  - name: LB_PRENOM_EMPRUNTEUR
+    description: Valeur BRUTE du Bronze (TEXT, non nettoyée). {{ doc('LB_PRENOM_EMPRUNTEUR') }}
+  - name: DT_NAISSANCE_EMPRUNTEUR
+    description: Valeur BRUTE du Bronze (TEXT, non nettoyée). {{ doc('DT_NAISSANCE_EMPRUNTEUR') }}
+  - name: LB_EMAIL_EMPRUNTEUR
+    description: Valeur BRUTE du Bronze (TEXT, non nettoyée). {{ doc('LB_EMAIL_EMPRUNTEUR') }}
+  - name: CD_POSTAL_EMPRUNTEUR
+    description: Valeur BRUTE du Bronze (TEXT, non nettoyée). {{ doc('CD_POSTAL_EMPRUNTEUR') }}
+  - name: CD_TYPE_EMPRUNTEUR
+    description: Valeur BRUTE du Bronze (TEXT, non nettoyée). {{ doc('CD_TYPE_EMPRUNTEUR') }}
+  - name: CD_STATUT_EMPRUNTEUR
+    description: Valeur BRUTE du Bronze (TEXT, non nettoyée). {{ doc('CD_STATUT_EMPRUNTEUR') }}
+  - name: LB_MOTIFS_REJET
+    description: Motifs séparés par des virgules (ex. "DT_NAISSANCE_INVALIDE, DOUBLON").
+    data_tests:
+    - not_null
+  - name: LST_MOTIFS_REJET
+    description: '{{ doc(''LST_MOTIFS_REJET'') }}'
+  - name: NB_MOTIFS
+    description: '{{ doc(''NB_MOTIFS'') }}'
+  - name: NUM_OCCURRENCE
+    description: Rang de la ligne parmi celles de même identifiant (> 1 = doublon).
+  - name: ID_EXECUTION
+    description: '{{ doc(''ID_EXECUTION'') }}'
+  - name: DT_REJET
+    description: '{{ doc(''DT_REJET'') }}'
+- name: rej_pret
+  description: Prêts écartés du Silver (valeurs brutes + motifs). Inclut les doublons (motif DOUBLON).
+  columns:
+  - name: ID_PRET
+    description: Valeur BRUTE du Bronze (TEXT, non nettoyée). {{ doc('ID_PRET') }}
+  - name: DT_PRET
+    description: Valeur BRUTE du Bronze (TEXT, non nettoyée). {{ doc('DT_PRET') }}
+  - name: MT_PRET
+    description: Valeur BRUTE du Bronze (TEXT, non nettoyée). {{ doc('MT_PRET') }}
+  - name: NB_DUREE_REMBOURSEMENT
+    description: Valeur BRUTE du Bronze (TEXT, non nettoyée). {{ doc('NB_DUREE_REMBOURSEMENT') }}
+  - name: TX_INTERET_PRET
+    description: Valeur BRUTE du Bronze (TEXT, non nettoyée). {{ doc('TX_INTERET_PRET') }}
+  - name: CD_TYPE_PRET
+    description: Valeur BRUTE du Bronze (TEXT, non nettoyée). {{ doc('CD_TYPE_PRET') }}
+  - name: ID_EMPRUNTEUR
+    description: Valeur BRUTE du Bronze (TEXT, non nettoyée). {{ doc('ID_EMPRUNTEUR') }}
+  - name: CD_STATUT_PRET
+    description: Valeur BRUTE du Bronze (TEXT, non nettoyée). {{ doc('CD_STATUT_PRET') }}
+  - name: CD_PERIODICITE_REMBOURSEMENT
+    description: Valeur BRUTE du Bronze (TEXT, non nettoyée). {{ doc('CD_PERIODICITE_REMBOURSEMENT') }}
+  - name: LB_MOTIFS_REJET
+    description: '{{ doc(''LB_MOTIFS_REJET'') }}'
+    data_tests:
+    - not_null
+  - name: LST_MOTIFS_REJET
+    description: '{{ doc(''LST_MOTIFS_REJET'') }}'
+  - name: NB_MOTIFS
+    description: '{{ doc(''NB_MOTIFS'') }}'
+  - name: NUM_OCCURRENCE
+    description: '{{ doc(''NUM_OCCURRENCE'') }}'
+  - name: ID_EXECUTION
+    description: '{{ doc(''ID_EXECUTION'') }}'
+  - name: DT_REJET
+    description: '{{ doc(''DT_REJET'') }}'
+- name: rej_remboursement
+  description: 'Remboursements écartés du Silver (valeurs brutes + motifs). Un remboursement dont le prêt a été
+    rejeté est rejeté en cascade (motif PRET_INCONNU_OU_REJETE).
+
+    '
+  columns:
+  - name: ID_REMBOURSEMENT
+    description: Valeur BRUTE du Bronze (TEXT, non nettoyée). {{ doc('ID_REMBOURSEMENT') }}
+  - name: DT_REMBOURSEMENT
+    description: Valeur BRUTE du Bronze (TEXT, non nettoyée). {{ doc('DT_REMBOURSEMENT') }}
+  - name: MT_REMBOURSE
+    description: Valeur BRUTE du Bronze (TEXT, non nettoyée). {{ doc('MT_REMBOURSE') }}
+  - name: MT_CAPITAL_PAYE
+    description: Valeur BRUTE du Bronze (TEXT, non nettoyée). {{ doc('MT_CAPITAL_PAYE') }}
+  - name: MT_INTERET_PAYE
+    description: Valeur BRUTE du Bronze (TEXT, non nettoyée). {{ doc('MT_INTERET_PAYE') }}
+  - name: CD_MODE_REMBOURSEMENT
+    description: Valeur BRUTE du Bronze (TEXT, non nettoyée). {{ doc('CD_MODE_REMBOURSEMENT') }}
+  - name: ID_PRET
+    description: Valeur BRUTE du Bronze (TEXT, non nettoyée). {{ doc('ID_PRET') }}
+  - name: LB_MOTIFS_REJET
+    description: '{{ doc(''LB_MOTIFS_REJET'') }}'
+    data_tests:
+    - not_null
+  - name: LST_MOTIFS_REJET
+    description: '{{ doc(''LST_MOTIFS_REJET'') }}'
+  - name: NB_MOTIFS
+    description: '{{ doc(''NB_MOTIFS'') }}'
+  - name: NUM_OCCURRENCE
+    description: '{{ doc(''NUM_OCCURRENCE'') }}'
+  - name: ID_EXECUTION
+    description: '{{ doc(''ID_EXECUTION'') }}'
+  - name: DT_REJET
+    description: '{{ doc(''DT_REJET'') }}'
+- name: ctl_bilan_chargement
+  description: Bilan Bronze → Silver par table (lignes lues, acceptées, rejetées, doublons, taux de rejet).
+  columns:
+  - name: TABLE_SOURCE
+    description: '{{ doc(''TABLE_SOURCE'') }}'
+    data_tests:
+    - unique
+    - not_null
+  - name: NB_LIGNES_BRONZE
+    description: '{{ doc(''NB_LIGNES_BRONZE'') }}'
+  - name: NB_LIGNES_ACCEPTEES
+    description: '{{ doc(''NB_LIGNES_ACCEPTEES'') }}'
+  - name: NB_LIGNES_REJETEES
+    description: '{{ doc(''NB_LIGNES_REJETEES'') }}'
+  - name: NB_DOUBLONS
+    description: '{{ doc(''NB_DOUBLONS'') }}'
+  - name: NB_LIGNES_INVALIDES
+    description: '{{ doc(''NB_LIGNES_INVALIDES'') }}'
+  - name: NB_LIGNES_AVEC_ANOMALIE
+    description: '{{ doc(''NB_LIGNES_AVEC_ANOMALIE'') }}'
+  - name: TX_REJET
+    description: '{{ doc(''TX_REJET'') }}'
+  - name: ID_EXECUTION
+    description: '{{ doc(''ID_EXECUTION'') }}'
+  - name: DT_CONTROLE
+    description: '{{ doc(''DT_CONTROLE'') }}'
+- name: ctl_motifs
+  description: Nombre de lignes par motif de rejet (bloquant) ou d'anomalie (non bloquante).
+  columns:
+  - name: TABLE_SOURCE
+    description: '{{ doc(''TABLE_SOURCE'') }}'
+  - name: TYPE_CONTROLE
+    description: '{{ doc(''TYPE_CONTROLE'') }}'
+    data_tests:
+    - accepted_values:
+        arguments:
+          values:
+          - REJET
+          - ANOMALIE
+  - name: MOTIF
+    description: '{{ doc(''MOTIF'') }}'
+  - name: NB_LIGNES
+    description: '{{ doc(''NB_LIGNES'') }}'
+  - name: DT_CONTROLE
+    description: '{{ doc(''DT_CONTROLE'') }}'
