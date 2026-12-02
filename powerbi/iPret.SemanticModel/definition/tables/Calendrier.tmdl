@@ -1,0 +1,64 @@
+table Calendrier
+	lineageTag: 1c19a21e-894d-5486-a3ce-ae0bc5a228b4
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		isKey
+		lineageTag: 09ac7861-63a9-5c51-a119-8880d4bdc466
+		summarizeBy: none
+		sourceColumn: DT_JOUR
+
+	column ID_DATE
+		dataType: int64
+		isHidden
+		lineageTag: 083e01d3-1e04-532a-8bc8-a011608bc352
+		summarizeBy: none
+		sourceColumn: ID_DATE
+
+	column 'Année'
+		dataType: int64
+		lineageTag: 851d5fb1-b723-525f-861f-659c4f94333e
+		summarizeBy: none
+		sourceColumn: NB_ANNEE
+
+	column Trimestre
+		dataType: int64
+		lineageTag: 77000efb-314e-513b-b3d4-a030e368f692
+		summarizeBy: none
+		sourceColumn: NB_TRIMESTRE
+
+	column 'N° mois'
+		dataType: int64
+		isHidden
+		lineageTag: 16cd656a-a927-5d3e-b232-ae887db0d703
+		summarizeBy: none
+		sourceColumn: NB_MOIS
+
+	column 'Année-mois'
+		dataType: string
+		lineageTag: 7e3b1db2-65fd-5e63-afb5-cc66374dfc90
+		summarizeBy: none
+		sourceColumn: LB_ANNEE_MOIS
+
+	column Mois
+		dataType: string
+		lineageTag: b53b6fee-08f4-56f8-8fe9-e7ff4f36519d
+		summarizeBy: none
+		sourceColumn: LB_MOIS
+		sortByColumn: 'N° mois'
+
+	partition Calendrier = m
+		mode: import
+		source =
+				let
+				    Source = Snowflake.Databases(SnowflakeServer, SnowflakeWarehouse, [Role = SnowflakeRole]),
+				    Base = Source{[Name = SnowflakeDatabase, Kind = "Database"]}[Data],
+				    Schema = Base{[Name = "GOLD", Kind = "Schema"]}[Data],
+				    Donnees = Schema{[Name = "DIM_DATE", Kind = "Table"]}[Data],
+				    Colonnes = Table.SelectColumns(Donnees, {"DT_JOUR", "ID_DATE", "NB_ANNEE", "NB_TRIMESTRE", "NB_MOIS", "LB_ANNEE_MOIS", "LB_MOIS"}),
+				    Typees = Table.TransformColumnTypes(Colonnes, {{"DT_JOUR", type date}, {"ID_DATE", Int64.Type}, {"NB_ANNEE", Int64.Type}, {"NB_TRIMESTRE", Int64.Type}, {"NB_MOIS", Int64.Type}, {"LB_ANNEE_MOIS", type text}, {"LB_MOIS", type text}})
+				in
+				    Typees
+

@@ -1,0 +1,46 @@
+table 'Contrôle motifs'
+	lineageTag: 0542be37-cf9f-53f8-88ff-cc7d0153f01d
+
+	measure 'Lignes concernées' = SUM('Contrôle motifs'[Nb lignes])
+		formatString: #,0
+		lineageTag: 4e4c54a6-d94c-59f4-aee2-0ef945f89eac
+
+	column 'Table source'
+		dataType: string
+		lineageTag: 05b96e5d-5766-53c1-92ce-b9926517e698
+		summarizeBy: none
+		sourceColumn: TABLE_SOURCE
+
+	column 'Type de contrôle'
+		dataType: string
+		lineageTag: 5546fd22-da71-5792-96bf-a7dd9a7bb339
+		summarizeBy: none
+		sourceColumn: TYPE_CONTROLE
+
+	column Motif
+		dataType: string
+		lineageTag: dbb25f58-a718-5d53-901f-1cd8612e0306
+		summarizeBy: none
+		sourceColumn: MOTIF
+
+	column 'Nb lignes'
+		dataType: int64
+		formatString: #,0
+		isHidden
+		lineageTag: fb7098e8-bf09-513a-a174-4c8423b5cd82
+		summarizeBy: sum
+		sourceColumn: NB_LIGNES
+
+	partition 'Contrôle motifs' = m
+		mode: import
+		source =
+				let
+				    Source = Snowflake.Databases(SnowflakeServer, SnowflakeWarehouse, [Role = SnowflakeRole]),
+				    Base = Source{[Name = SnowflakeDatabase, Kind = "Database"]}[Data],
+				    Schema = Base{[Name = "QUALITE", Kind = "Schema"]}[Data],
+				    Donnees = Schema{[Name = "CTL_MOTIFS", Kind = "Table"]}[Data],
+				    Colonnes = Table.SelectColumns(Donnees, {"TABLE_SOURCE", "TYPE_CONTROLE", "MOTIF", "NB_LIGNES"}),
+				    Typees = Table.TransformColumnTypes(Colonnes, {{"TABLE_SOURCE", type text}, {"TYPE_CONTROLE", type text}, {"MOTIF", type text}, {"NB_LIGNES", Int64.Type}})
+				in
+				    Typees
+

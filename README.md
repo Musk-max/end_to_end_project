@@ -111,6 +111,20 @@ curl -X POST "https://<ACCESS_URL>/api/v2/accounts/<ACCOUNT_ID>/jobs/<JOB_ID>/ru
 `ACCOUNT_ID` et `JOB_ID` figurent dans l'URL du job. Le token se stocke dans le contexte Talend,
 jamais dans ce dépôt.
 
+## Tableau de bord Power BI (`powerbi/iPret.pbip`)
+Projet Power BI au format texte (PBIP : modèle TMDL + rapport PBIR), versionnable dans Git.
+Ouvrir `powerbi/iPret.pbip` avec Power BI Desktop, puis **Accueil → Actualiser** et saisir
+les identifiants Snowflake (jamais stockés dans le dépôt).
+
+- **Modèle en étoile** (import) : `Prêts` et `Remboursements` reliés à `Calendrier`,
+  `Emprunteurs`, `Type de prêt`, `Mode de remboursement` + tables `Contrôle chargement` /
+  `Contrôle motifs` (schéma QUALITE). Pas de nom, prénom ni e-mail importés.
+- **Paramètres** (Transformer les données → Gérer les paramètres) : serveur, warehouse,
+  base, rôle Snowflake.
+- **Pages** : Synthèse, Portefeuille, Encaissements, Qualité des données.
+- Mesures DAX principales : `Production`, `Encours`, `Taux impayé (encours)`,
+  `Taux moyen pondéré`, `Encaissements`, `Taux de rejet global`.
+
 ## Commandes
 ```bash
 dbt build                    # modèles + tests

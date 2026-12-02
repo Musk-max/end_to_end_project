@@ -1,0 +1,29 @@
+table 'Mode de remboursement'
+	lineageTag: ba511fae-3536-5e1b-978f-5ae9aae7a9e4
+
+	column CD_MODE_REMBOURSEMENT
+		dataType: string
+		isHidden
+		lineageTag: d0231101-bb68-5fe5-9b13-19e5cc6debe6
+		summarizeBy: none
+		sourceColumn: CD_MODE_REMBOURSEMENT
+
+	column 'Mode de remboursement'
+		dataType: string
+		lineageTag: 40fa6d7a-9d08-5bda-992a-dd527df7c62a
+		summarizeBy: none
+		sourceColumn: LB_MODE_REMBOURSEMENT
+
+	partition 'Mode de remboursement' = m
+		mode: import
+		source =
+				let
+				    Source = Snowflake.Databases(SnowflakeServer, SnowflakeWarehouse, [Role = SnowflakeRole]),
+				    Base = Source{[Name = SnowflakeDatabase, Kind = "Database"]}[Data],
+				    Schema = Base{[Name = "GOLD", Kind = "Schema"]}[Data],
+				    Donnees = Schema{[Name = "DIM_MODE_REMBOURSEMENT", Kind = "Table"]}[Data],
+				    Colonnes = Table.SelectColumns(Donnees, {"CD_MODE_REMBOURSEMENT", "LB_MODE_REMBOURSEMENT"}),
+				    Typees = Table.TransformColumnTypes(Colonnes, {{"CD_MODE_REMBOURSEMENT", type text}, {"LB_MODE_REMBOURSEMENT", type text}})
+				in
+				    Typees
+

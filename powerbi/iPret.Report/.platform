@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "iPret"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "55d082fb-4a35-538e-9cba-7b6d467715ca"
+  }
+}

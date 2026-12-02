@@ -1,0 +1,28 @@
+relationship 814a8eb2-bbcc-58cb-a6f9-00f59635e89d
+	fromColumn: 'Prêts'.ID_DATE_PRET
+	toColumn: Calendrier.ID_DATE
+
+relationship 79f2910b-64d0-5302-ad17-1df145b8405c
+	fromColumn: 'Prêts'.ID_EMPRUNTEUR
+	toColumn: Emprunteurs.ID_EMPRUNTEUR
+
+relationship ecb2dd55-66b9-50a0-b17c-b1d7243382d9
+	fromColumn: 'Prêts'.CD_TYPE_PRET
+	toColumn: 'Type de prêt'.CD_TYPE_PRET
+
+relationship 4f01b701-ed70-5711-994d-5726c11e6230
+	fromColumn: Remboursements.ID_DATE_REMBOURSEMENT
+	toColumn: Calendrier.ID_DATE
+
+relationship ae644a43-af08-59e6-87e5-858dcae3f77f
+	fromColumn: Remboursements.ID_EMPRUNTEUR
+	toColumn: Emprunteurs.ID_EMPRUNTEUR
+
+relationship 1620b161-08f8-515f-a2e8-d804ae5bdba6
+	fromColumn: Remboursements.CD_TYPE_PRET
+	toColumn: 'Type de prêt'.CD_TYPE_PRET
+
+relationship de841cab-da84-56ba-8e97-512755b8ce35
+	fromColumn: Remboursements.CD_MODE_REMBOURSEMENT
+	toColumn: 'Mode de remboursement'.CD_MODE_REMBOURSEMENT
+

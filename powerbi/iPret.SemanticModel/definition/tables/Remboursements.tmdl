@@ -1,0 +1,109 @@
+table Remboursements
+	lineageTag: 480d7a8b-8fc0-5b42-bd5b-42c8ec93b5fc
+
+	measure 'Nb remboursements' = COUNTROWS('Remboursements')
+		formatString: #,0
+		lineageTag: 0cd7bcd3-298e-5771-ad2d-fc30eeb37505
+
+	measure Encaissements = SUM('Remboursements'[Montant remboursé])
+		formatString: #,0 €
+		lineageTag: ef770798-42f9-5fce-8af9-24c984bdd7ea
+
+	measure 'Capital encaissé' = SUM('Remboursements'[Capital payé])
+		formatString: #,0 €
+		lineageTag: 934ca083-7ee3-555b-9172-d17a75c43d5a
+
+	measure 'Intérêts encaissés' = SUM('Remboursements'[Intérêts payés])
+		formatString: #,0 €
+		lineageTag: d5e13b1c-1f1d-5016-b0b6-b57856b00683
+
+	measure 'Part des intérêts' = DIVIDE([Intérêts encaissés], [Encaissements])
+		formatString: 0.00%
+		lineageTag: 50228f10-10c4-5084-b324-0909045babe0
+
+	column ID_REMBOURSEMENT
+		dataType: int64
+		isHidden
+		lineageTag: a31ec93f-b03c-52c4-8c5a-f380e2aa92c6
+		summarizeBy: none
+		sourceColumn: ID_REMBOURSEMENT
+
+	column ID_PRET
+		dataType: int64
+		isHidden
+		lineageTag: b71321f8-f3d6-5eab-a7b1-54287e664130
+		summarizeBy: none
+		sourceColumn: ID_PRET
+
+	column ID_EMPRUNTEUR
+		dataType: int64
+		isHidden
+		lineageTag: da4d8258-ffb6-5583-b5cf-863bbf46137a
+		summarizeBy: none
+		sourceColumn: ID_EMPRUNTEUR
+
+	column ID_DATE_REMBOURSEMENT
+		dataType: int64
+		isHidden
+		lineageTag: 2ab0702d-32f3-56c9-8c5a-8c6abba02456
+		summarizeBy: none
+		sourceColumn: ID_DATE_REMBOURSEMENT
+
+	column CD_MODE_REMBOURSEMENT
+		dataType: string
+		isHidden
+		lineageTag: 9b980e27-62a1-5e7a-bfdb-e4184ccf2cb7
+		summarizeBy: none
+		sourceColumn: CD_MODE_REMBOURSEMENT
+
+	column CD_TYPE_PRET
+		dataType: string
+		isHidden
+		lineageTag: 1caa8cda-6a88-5bdb-82b9-f02fabbd3ecb
+		summarizeBy: none
+		sourceColumn: CD_TYPE_PRET
+
+	column 'Date du remboursement'
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 89754714-05dc-5516-8b7b-00af4ef9c3d0
+		summarizeBy: none
+		sourceColumn: DT_REMBOURSEMENT
+
+	column 'Montant remboursé'
+		dataType: decimal
+		formatString: #,0.00 €
+		isHidden
+		lineageTag: af27ce8f-7e49-5874-8c30-a3414f7c2844
+		summarizeBy: sum
+		sourceColumn: MT_REMBOURSE
+
+	column 'Capital payé'
+		dataType: decimal
+		formatString: #,0.00 €
+		isHidden
+		lineageTag: 86fb527a-f6ed-590e-9e71-4af321b1a042
+		summarizeBy: sum
+		sourceColumn: MT_CAPITAL_PAYE
+
+	column 'Intérêts payés'
+		dataType: decimal
+		formatString: #,0.00 €
+		isHidden
+		lineageTag: e8da1786-b3f8-5cbf-97d9-f1b2cff148ed
+		summarizeBy: sum
+		sourceColumn: MT_INTERET_PAYE
+
+	partition Remboursements = m
+		mode: import
+		source =
+				let
+				    Source = Snowflake.Databases(SnowflakeServer, SnowflakeWarehouse, [Role = SnowflakeRole]),
+				    Base = Source{[Name = SnowflakeDatabase, Kind = "Database"]}[Data],
+				    Schema = Base{[Name = "GOLD", Kind = "Schema"]}[Data],
+				    Donnees = Schema{[Name = "FCT_REMBOURSEMENT", Kind = "Table"]}[Data],
+				    Colonnes = Table.SelectColumns(Donnees, {"ID_REMBOURSEMENT", "ID_PRET", "ID_EMPRUNTEUR", "ID_DATE_REMBOURSEMENT", "CD_MODE_REMBOURSEMENT", "CD_TYPE_PRET", "DT_REMBOURSEMENT", "MT_REMBOURSE", "MT_CAPITAL_PAYE", "MT_INTERET_PAYE"}),
+				    Typees = Table.TransformColumnTypes(Colonnes, {{"ID_REMBOURSEMENT", Int64.Type}, {"ID_PRET", Int64.Type}, {"ID_EMPRUNTEUR", Int64.Type}, {"ID_DATE_REMBOURSEMENT", Int64.Type}, {"CD_MODE_REMBOURSEMENT", type text}, {"CD_TYPE_PRET", type text}, {"DT_REMBOURSEMENT", type date}, {"MT_REMBOURSE", Currency.Type}, {"MT_CAPITAL_PAYE", Currency.Type}, {"MT_INTERET_PAYE", Currency.Type}})
+				in
+				    Typees
+

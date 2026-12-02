@@ -1,0 +1,91 @@
+table 'Contrôle chargement'
+	lineageTag: 24b3cd3f-3842-519c-be7f-33255cea43ec
+
+	measure 'Total lignes Bronze' = SUM('Contrôle chargement'[Lignes Bronze])
+		formatString: #,0
+		lineageTag: a7bcd246-acc3-530c-830b-41cde67ec89d
+
+	measure 'Total lignes rejetées' = SUM('Contrôle chargement'[Lignes rejetées])
+		formatString: #,0
+		lineageTag: 23fc05ab-8f3c-5b79-beba-2e41dc650332
+
+	measure 'Total lignes avec anomalie' = SUM('Contrôle chargement'[Lignes avec anomalie])
+		formatString: #,0
+		lineageTag: 43dc752a-665a-5f7f-9838-3c97ca3dac75
+
+	measure 'Taux de rejet global' = DIVIDE([Total lignes rejetées], [Total lignes Bronze])
+		formatString: 0.00%
+		lineageTag: 270cec03-f917-5949-b851-1fbe3a280eba
+
+	measure 'Dernier contrôle' = MAX('Contrôle chargement'[Date du contrôle])
+		formatString: dd/mm/yyyy hh:nn
+		lineageTag: 00960107-ab2a-5c06-b8e5-8281a4bc4b90
+
+	column 'Table source'
+		dataType: string
+		lineageTag: 60abce1d-a542-53d2-b51a-dddcfe520ec7
+		summarizeBy: none
+		sourceColumn: TABLE_SOURCE
+
+	column 'Lignes Bronze'
+		dataType: int64
+		formatString: #,0
+		lineageTag: ba06f730-6058-5cdf-831b-fb8aa7866068
+		summarizeBy: none
+		sourceColumn: NB_LIGNES_BRONZE
+
+	column 'Lignes acceptées'
+		dataType: int64
+		formatString: #,0
+		lineageTag: e9e7292d-f0e7-55c4-b74c-135d6a3e82e4
+		summarizeBy: none
+		sourceColumn: NB_LIGNES_ACCEPTEES
+
+	column 'Lignes rejetées'
+		dataType: int64
+		formatString: #,0
+		lineageTag: 4408038c-3f3a-5c67-95ec-382344c40ab1
+		summarizeBy: none
+		sourceColumn: NB_LIGNES_REJETEES
+
+	column Doublons
+		dataType: int64
+		formatString: #,0
+		lineageTag: dcf04d36-c8a2-5f68-88d4-6cdeb5709030
+		summarizeBy: none
+		sourceColumn: NB_DOUBLONS
+
+	column 'Lignes avec anomalie'
+		dataType: int64
+		formatString: #,0
+		lineageTag: 8e66ad1a-5183-50c6-b4d8-a6426fcaf1c8
+		summarizeBy: none
+		sourceColumn: NB_LIGNES_AVEC_ANOMALIE
+
+	column 'Taux de rejet'
+		dataType: double
+		formatString: 0.00%
+		lineageTag: 445dbd0c-87bc-5614-9187-b5da09d46ac6
+		summarizeBy: none
+		sourceColumn: TX_REJET
+
+	column 'Date du contrôle'
+		dataType: dateTime
+		formatString: dd/mm/yyyy hh:nn
+		lineageTag: 8696e8cd-134c-54a7-a255-a5626be32a3c
+		summarizeBy: none
+		sourceColumn: DT_CONTROLE
+
+	partition 'Contrôle chargement' = m
+		mode: import
+		source =
+				let
+				    Source = Snowflake.Databases(SnowflakeServer, SnowflakeWarehouse, [Role = SnowflakeRole]),
+				    Base = Source{[Name = SnowflakeDatabase, Kind = "Database"]}[Data],
+				    Schema = Base{[Name = "QUALITE", Kind = "Schema"]}[Data],
+				    Donnees = Schema{[Name = "CTL_BILAN_CHARGEMENT", Kind = "Table"]}[Data],
+				    Colonnes = Table.SelectColumns(Donnees, {"TABLE_SOURCE", "NB_LIGNES_BRONZE", "NB_LIGNES_ACCEPTEES", "NB_LIGNES_REJETEES", "NB_DOUBLONS", "NB_LIGNES_AVEC_ANOMALIE", "TX_REJET", "DT_CONTROLE"}),
+				    Typees = Table.TransformColumnTypes(Colonnes, {{"TABLE_SOURCE", type text}, {"NB_LIGNES_BRONZE", Int64.Type}, {"NB_LIGNES_ACCEPTEES", Int64.Type}, {"NB_LIGNES_REJETEES", Int64.Type}, {"NB_DOUBLONS", Int64.Type}, {"NB_LIGNES_AVEC_ANOMALIE", Int64.Type}, {"TX_REJET", type number}, {"DT_CONTROLE", type datetime}})
+				in
+				    Typees
+

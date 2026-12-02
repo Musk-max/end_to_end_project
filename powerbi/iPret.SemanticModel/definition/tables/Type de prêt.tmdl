@@ -1,0 +1,30 @@
+table 'Type de prêt'
+	lineageTag: db5fd260-98d5-5e89-9347-7a3c32e7fb98
+
+	column CD_TYPE_PRET
+		dataType: string
+		isHidden
+		lineageTag: 5d48beea-9728-5cea-9729-47b37864196c
+		summarizeBy: none
+		sourceColumn: CD_TYPE_PRET
+
+	column 'Type de prêt'
+		dataType: string
+		lineageTag: 0ee6c770-ac68-5d17-9bb5-3b78f119cc61
+		summarizeBy: none
+		sourceColumn: LB_TYPE_PRET
+
+	partition 'Type de prêt' = m
+		mode: import
+		source =
+				let
+				    Source = Snowflake.Databases(SnowflakeServer, SnowflakeWarehouse, [Role = SnowflakeRole]),
+				    Base = Source{[Name = SnowflakeDatabase, Kind = "Database"]}[Data],
+				    Schema = Base{[Name = "GOLD", Kind = "Schema"]}[Data],
+				    Donnees = Schema{[Name = "FCT_PRET", Kind = "Table"]}[Data],
+				    Colonnes = Table.SelectColumns(Donnees, {"CD_TYPE_PRET", "LB_TYPE_PRET"}),
+				    Distinct = Table.Distinct(Colonnes),
+				    Typees = Table.TransformColumnTypes(Distinct, {{"CD_TYPE_PRET", type text}, {"LB_TYPE_PRET", type text}})
+				in
+				    Typees
+

@@ -1,0 +1,18 @@
+model Model
+	culture: fr-FR
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: fr-FR
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+ref table Calendrier
+ref table 'Type de prêt'
+ref table 'Mode de remboursement'
+ref table Emprunteurs
+ref table 'Prêts'
+ref table Remboursements
+ref table 'Contrôle chargement'
+ref table 'Contrôle motifs'

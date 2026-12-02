@@ -1,0 +1,12 @@
+expression SnowflakeServer = "mmuqexl-tp57217.snowflakecomputing.com" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 1a199119-e12e-5e3e-a540-453fe3b8c145
+
+expression SnowflakeWarehouse = "COMPUTE_WH" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 68746c61-3df9-509a-a631-2e078c45b4ac
+
+expression SnowflakeDatabase = "IPRET" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 15f40fc3-8ba7-51ae-90ec-98b5852de796
+
+expression SnowflakeRole = "ACCOUNTADMIN" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: a76bc401-2ba5-539d-a769-4604d2af5a7f
+

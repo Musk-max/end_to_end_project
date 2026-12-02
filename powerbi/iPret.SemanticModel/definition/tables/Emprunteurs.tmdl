@@ -1,0 +1,91 @@
+table Emprunteurs
+	lineageTag: 43d63e62-297c-550a-bfdc-ecdfb2197881
+
+	column ID_EMPRUNTEUR
+		dataType: int64
+		isHidden
+		lineageTag: 98afea19-2c71-5259-96a1-b6dfdcdb3564
+		summarizeBy: none
+		sourceColumn: ID_EMPRUNTEUR
+
+	column 'Civilité'
+		dataType: string
+		lineageTag: d890045b-e22a-5298-9cb6-ab998b5a8250
+		summarizeBy: none
+		sourceColumn: LB_CIVILITE_EMPRUNTEUR
+
+	column 'Âge'
+		dataType: int64
+		lineageTag: 96311dc4-df3f-569a-a5f3-16719e732d8c
+		summarizeBy: none
+		sourceColumn: NB_AGE
+
+	column CD_TRANCHE_AGE
+		dataType: string
+		isHidden
+		lineageTag: 8dd0f1c0-a684-5cdf-80b5-f040db4cf785
+		summarizeBy: none
+		sourceColumn: CD_TRANCHE_AGE
+
+	column 'Tranche d''âge'
+		dataType: string
+		lineageTag: 30e39d9d-7170-5c87-ab42-c1d4c6a11c67
+		summarizeBy: none
+		sourceColumn: LB_TRANCHE_AGE
+		sortByColumn: CD_TRANCHE_AGE
+
+	column 'Code département'
+		dataType: string
+		lineageTag: 3db64a49-024b-5a86-9c25-48624f6326de
+		summarizeBy: none
+		sourceColumn: CD_DEPARTEMENT
+
+	column 'Département'
+		dataType: string
+		lineageTag: 352566eb-8259-56b5-a1b6-d33ae4f0dd6b
+		summarizeBy: none
+		sourceColumn: LB_DEPARTEMENT
+
+	column 'Région'
+		dataType: string
+		lineageTag: b35ab7a3-91b3-5e24-883a-72d2fa213ab3
+		summarizeBy: none
+		sourceColumn: LB_REGION
+
+	column 'Type d''emprunteur'
+		dataType: string
+		lineageTag: 9e8418d3-e239-54f3-9426-5e8db95c3a15
+		summarizeBy: none
+		sourceColumn: LB_TYPE_EMPRUNTEUR
+
+	column 'Statut emprunteur'
+		dataType: string
+		lineageTag: 56772b54-c4f3-54b7-9c2f-68bfd42f9caa
+		summarizeBy: none
+		sourceColumn: LB_STATUT_EMPRUNTEUR
+
+	column 'E-mail renseigné'
+		dataType: boolean
+		lineageTag: 5cdd77c8-1d67-590b-a8ce-82c53f8dd87c
+		summarizeBy: none
+		sourceColumn: FL_EMAIL_RENSEIGNE
+
+	column 'Fiche complète'
+		dataType: boolean
+		lineageTag: 56354003-87dc-5de1-ad79-da54cca72765
+		summarizeBy: none
+		sourceColumn: FL_FICHE_COMPLETE
+
+	partition Emprunteurs = m
+		mode: import
+		source =
+				let
+				    Source = Snowflake.Databases(SnowflakeServer, SnowflakeWarehouse, [Role = SnowflakeRole]),
+				    Base = Source{[Name = SnowflakeDatabase, Kind = "Database"]}[Data],
+				    Schema = Base{[Name = "GOLD", Kind = "Schema"]}[Data],
+				    Donnees = Schema{[Name = "DIM_EMPRUNTEUR", Kind = "Table"]}[Data],
+				    Colonnes = Table.SelectColumns(Donnees, {"ID_EMPRUNTEUR", "LB_CIVILITE_EMPRUNTEUR", "NB_AGE", "CD_TRANCHE_AGE", "LB_TRANCHE_AGE", "CD_DEPARTEMENT", "LB_DEPARTEMENT", "LB_REGION", "LB_TYPE_EMPRUNTEUR", "LB_STATUT_EMPRUNTEUR", "FL_EMAIL_RENSEIGNE", "FL_FICHE_COMPLETE"}),
+				    Typees = Table.TransformColumnTypes(Colonnes, {{"ID_EMPRUNTEUR", Int64.Type}, {"LB_CIVILITE_EMPRUNTEUR", type text}, {"NB_AGE", Int64.Type}, {"CD_TRANCHE_AGE", type text}, {"LB_TRANCHE_AGE", type text}, {"CD_DEPARTEMENT", type text}, {"LB_DEPARTEMENT", type text}, {"LB_REGION", type text}, {"LB_TYPE_EMPRUNTEUR", type text}, {"LB_STATUT_EMPRUNTEUR", type text}, {"FL_EMAIL_RENSEIGNE", type logical}, {"FL_FICHE_COMPLETE", type logical}})
+				in
+				    Typees
+

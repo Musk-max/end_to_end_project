@@ -1,0 +1,200 @@
+table 'Prêts'
+	lineageTag: c05f4d25-84cf-53f8-9071-d5205020f53a
+
+	measure 'Nb prêts' = COUNTROWS('Prêts')
+		formatString: #,0
+		displayFolder: Production
+		lineageTag: e29e55a8-6b44-5f53-838d-74f52ea6a787
+
+	measure Production = SUM('Prêts'[Montant du prêt])
+		formatString: #,0 €
+		displayFolder: Production
+		lineageTag: e95c1833-96b0-5e95-b963-6dfae1182b1a
+
+	measure 'Montant moyen' = DIVIDE([Production], [Nb prêts])
+		formatString: #,0 €
+		displayFolder: Production
+		lineageTag: 0f0e95c0-8ed6-5a84-b0b3-98f75f779183
+
+	measure 'Taux moyen pondéré' = DIVIDE(SUMX('Prêts', 'Prêts'[Montant du prêt] * 'Prêts'[Taux d'intérêt (%)]), [Production]) / 100
+		formatString: 0.00%
+		displayFolder: Production
+		lineageTag: b002a2d3-45a3-504c-b89b-0f4e8f139ada
+
+	measure 'Durée moyenne (mois)' = AVERAGE('Prêts'[Durée (mois)])
+		formatString: 0.0
+		displayFolder: Production
+		lineageTag: fe019c27-0178-5c7f-9807-9f5a5ccc4112
+
+	measure 'Coût total du crédit' = SUM('Prêts'[Coût du crédit])
+		formatString: #,0 €
+		displayFolder: Production
+		lineageTag: ab765f81-d4be-5ec1-8685-54c2f89904a6
+
+	measure Encours = SUM('Prêts'[Capital restant dû])
+		formatString: #,0 €
+		displayFolder: Encours
+		lineageTag: 0138f36f-c69b-531b-a73c-4b1702809f4b
+
+	measure 'Nb prêts actifs' = CALCULATE([Nb prêts], 'Prêts'[Actif] = TRUE())
+		formatString: #,0
+		displayFolder: Encours
+		lineageTag: 491b1a91-949a-56d1-be00-c6183f374202
+
+	measure 'Nb prêts impayés' = CALCULATE([Nb prêts], 'Prêts'[Impayé] = TRUE())
+		formatString: #,0
+		displayFolder: Encours
+		lineageTag: e5a3ea00-e736-5c05-aa3e-9fc181736693
+
+	measure 'Encours impayé' = CALCULATE([Encours], 'Prêts'[Impayé] = TRUE())
+		formatString: #,0 €
+		displayFolder: Encours
+		lineageTag: 275c169c-5ac3-50d1-b3f4-399cde71ab2d
+
+	measure 'Taux impayé (nombre)' = DIVIDE([Nb prêts impayés], [Nb prêts])
+		formatString: 0.00%
+		displayFolder: Encours
+		lineageTag: f81ff233-ec34-54cb-9776-8929cb90c95a
+
+	measure 'Taux impayé (encours)' = DIVIDE([Encours impayé], [Encours])
+		formatString: 0.00%
+		displayFolder: Encours
+		lineageTag: b05f8917-8518-5041-b262-85ad767dd06f
+
+	measure 'Date d''arrêté de l''encours' = MAX('Prêts'[Date d'arrêté])
+		formatString: dd/mm/yyyy
+		displayFolder: Encours
+		lineageTag: c11ec321-c0b3-5b86-b051-fd45d4bcac17
+
+	column ID_PRET
+		dataType: int64
+		isHidden
+		lineageTag: 049a4298-9a8b-5fc9-865f-d6bd92449956
+		summarizeBy: none
+		sourceColumn: ID_PRET
+
+	column ID_EMPRUNTEUR
+		dataType: int64
+		isHidden
+		lineageTag: 69e4aebf-a7ab-59f8-924a-401f7916b080
+		summarizeBy: none
+		sourceColumn: ID_EMPRUNTEUR
+
+	column ID_DATE_PRET
+		dataType: int64
+		isHidden
+		lineageTag: 4ad09901-ba88-53df-af8d-899368e2f32e
+		summarizeBy: none
+		sourceColumn: ID_DATE_PRET
+
+	column CD_TYPE_PRET
+		dataType: string
+		isHidden
+		lineageTag: 173f5806-c4d6-569e-b4b5-d0fecbeb7918
+		summarizeBy: none
+		sourceColumn: CD_TYPE_PRET
+
+	column 'Date du prêt'
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: aa9f340f-fba9-52cd-a76a-82d14f5a75cb
+		summarizeBy: none
+		sourceColumn: DT_PRET
+
+	column 'Statut du prêt'
+		dataType: string
+		lineageTag: 7853d82d-393e-5960-8e52-57b17c37a0d1
+		summarizeBy: none
+		sourceColumn: LB_STATUT_PRET
+
+	column 'Périodicité'
+		dataType: string
+		lineageTag: 6c558e2f-8231-545d-a8dc-85055c2fa82b
+		summarizeBy: none
+		sourceColumn: LB_PERIODICITE_REMBOURSEMENT
+
+	column 'Impayé'
+		dataType: boolean
+		lineageTag: ac8f26c0-405a-5771-a37b-11cb350c7ae2
+		summarizeBy: none
+		sourceColumn: FL_IMPAYE
+
+	column Actif
+		dataType: boolean
+		lineageTag: c1dbbeeb-8fd3-59fc-9e4d-779b7970ee7d
+		summarizeBy: none
+		sourceColumn: FL_ACTIF
+
+	column 'Montant du prêt'
+		dataType: decimal
+		formatString: #,0.00 €
+		isHidden
+		lineageTag: 676fab6d-eaeb-5bf6-bd56-13ca31ba8179
+		summarizeBy: sum
+		sourceColumn: MT_PRET
+
+	column 'Taux d''intérêt (%)'
+		dataType: double
+		formatString: 0.00
+		isHidden
+		lineageTag: 8b9a7dc1-1b5b-58da-a82d-0885927ee8fc
+		summarizeBy: sum
+		sourceColumn: TX_INTERET_PRET
+
+	column 'Durée (mois)'
+		dataType: int64
+		lineageTag: 223f2c03-0991-5d76-a930-94a77dc51a25
+		summarizeBy: none
+		sourceColumn: NB_DUREE_REMBOURSEMENT_MOIS
+
+	column 'Échéance théorique'
+		dataType: decimal
+		formatString: #,0.00 €
+		isHidden
+		lineageTag: c3984d80-9da9-5d4b-90eb-1443caceaf2c
+		summarizeBy: sum
+		sourceColumn: MT_ECHEANCE_THEORIQUE
+
+	column 'Coût du crédit'
+		dataType: decimal
+		formatString: #,0.00 €
+		isHidden
+		lineageTag: 895da5a8-cbc7-5e20-aca0-de829c50298a
+		summarizeBy: sum
+		sourceColumn: MT_COUT_TOTAL_CREDIT
+
+	column 'Date d''arrêté'
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		isHidden
+		lineageTag: aae3292d-063f-521f-be3c-1634be667f1f
+		summarizeBy: none
+		sourceColumn: DT_ARRETE
+
+	column 'Capital restant dû'
+		dataType: decimal
+		formatString: #,0.00 €
+		isHidden
+		lineageTag: 7828e147-ae1c-5c76-9c9d-933fcc5c8afa
+		summarizeBy: sum
+		sourceColumn: MT_CAPITAL_RESTANT_DU
+
+	column 'Âge à la souscription'
+		dataType: int64
+		lineageTag: dd476395-17eb-5d89-ad48-c30c5580a898
+		summarizeBy: none
+		sourceColumn: NB_AGE_EMPRUNTEUR_SOUSCRIPTION
+
+	partition 'Prêts' = m
+		mode: import
+		source =
+				let
+				    Source = Snowflake.Databases(SnowflakeServer, SnowflakeWarehouse, [Role = SnowflakeRole]),
+				    Base = Source{[Name = SnowflakeDatabase, Kind = "Database"]}[Data],
+				    Schema = Base{[Name = "GOLD", Kind = "Schema"]}[Data],
+				    Donnees = Schema{[Name = "FCT_PRET", Kind = "Table"]}[Data],
+				    Colonnes = Table.SelectColumns(Donnees, {"ID_PRET", "ID_EMPRUNTEUR", "ID_DATE_PRET", "CD_TYPE_PRET", "DT_PRET", "LB_STATUT_PRET", "LB_PERIODICITE_REMBOURSEMENT", "FL_IMPAYE", "FL_ACTIF", "MT_PRET", "TX_INTERET_PRET", "NB_DUREE_REMBOURSEMENT_MOIS", "MT_ECHEANCE_THEORIQUE", "MT_COUT_TOTAL_CREDIT", "DT_ARRETE", "MT_CAPITAL_RESTANT_DU", "NB_AGE_EMPRUNTEUR_SOUSCRIPTION"}),
+				    Typees = Table.TransformColumnTypes(Colonnes, {{"ID_PRET", Int64.Type}, {"ID_EMPRUNTEUR", Int64.Type}, {"ID_DATE_PRET", Int64.Type}, {"CD_TYPE_PRET", type text}, {"DT_PRET", type date}, {"LB_STATUT_PRET", type text}, {"LB_PERIODICITE_REMBOURSEMENT", type text}, {"FL_IMPAYE", type logical}, {"FL_ACTIF", type logical}, {"MT_PRET", Currency.Type}, {"TX_INTERET_PRET", type number}, {"NB_DUREE_REMBOURSEMENT_MOIS", Int64.Type}, {"MT_ECHEANCE_THEORIQUE", Currency.Type}, {"MT_COUT_TOTAL_CREDIT", Currency.Type}, {"DT_ARRETE", type date}, {"MT_CAPITAL_RESTANT_DU", Currency.Type}, {"NB_AGE_EMPRUNTEUR_SOUSCRIPTION", Int64.Type}})
+				in
+				    Typees
+
